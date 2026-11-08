@@ -1,0 +1,329 @@
+\documentclass[a4paper,12pt]{article}
+
+\usepackage[polish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\lstset{
+  language=C++,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue},
+  commentstyle=\color{gray},
+  stringstyle=\color{teal},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  breaklines=true,
+  frame=single,
+  showstringspaces=false,
+  tabsize=2
+}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\pagenumbering{Roman}
+\begin{titlepage}
+
+\newcommand{\HRule}{\rule{\linewidth}{0.5mm}}
+\center
+
+\textsc{\LARGE Politechnika Krakowska}\\[1cm]
+
+\textsc{\Large Zaawansowane Techniki Kryptografii i Kryptoanalizy }\\[0.2cm]
+\HRule \\[0.8cm]
+{\huge\bfseries Lab1}\\[0.7cm]
+\HRule \\[2cm]
+\Large Jakub Mikusek\\[1.5cm]
+{\large \today}\\[5cm]
+\includegraphics[width=0.5\textwidth]{PK_logo.png}\\[1cm]
+\vfill
+\end{titlepage}
+
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+\pagenumbering{arabic}
+
+\section{Cel laboratorium}
+Celem laboratorium jest kryptoanaliza szyfru afinicznego
+\[
+  e(x) = (ax+b) \bmod 26,
+\]
+przeprowadzona metodą znanego szyfrogramu przy założeniu, że tekst jawny
+został zapisany w języku angielskim. Celem jest wyznaczenie klucza
+$(a,b)$ i uzasadnienie wyboru odszyfrowanego tekstu.
+
+Do wykonania laboratorium stworzony został program w języku C++.
+
+\section{Dane i założenia}
+\subsection{Szyfrogram}
+Złamany szyfrogram został wygenerowany przez Jana Palucha, a jego długość wynosi
+\textit{607} znaków.
+
+\begin{quote}
+\small\ttfamily
+\textit{JDIAFBFKWDJDAQCIYIIHIVUFKMNIBJDICHKVGFCJGKVCIXIVSIXITKTWRQCJNIPAVICQTCIJDI\\
+HAFKCDIBJDIWVIGJWFGCCFITCJVKMMIBJDIEKUYGTBEGJUDIBJDIBGVYEGXICUVGCDGWGKTCJJ\\
+DIRGWWIBVAUYCNIFAECGKFAVCPGVAQJGJCIGJVQCJIBDKCCJIGBSFKWDJJAWQKBIJDIMCGPIFS\\
+DAMIJDVAQWDCJAVMCGTBJDKUYPAWATIEKTJIVTKWDJGPKIVUIWGFIJAVIGUVACCJDINGSGTBJD\\
+IFGMHPFKUYIVIBGTBTIGVFSBKIBJDIYIIHIVEAVYIBQTJKFBGETCDKIFBKTWJDIPFGMIEKJDDK\\
+CAETUAGJGTBVIPKFFKTWJDIAKFEKJDJVIMNFKTWDGTBCGJCQTVKCIDICHAJJIBGCMGFFPKCDKT\\
+WNAGJBVKPJKTWJAEGVBJDIDGVNAVKJCUVIEEGXKTWRASPQFFSPVAMJDIBIUYSIGVCFGJIVJDIX\\
+KFFGWINQKFJGNVATZICJGJQIAPDKMNICKBIJDIHKIVGTBUDKFBVITCJKFFFIGXICDIFFCGJKJC\\
+PIIJIXIVSCQMMIV}
+\end{quote}
+
+\subsection{Przyjęte założenia}
+\begin{itemize}
+  \item alfabet składa się z 26 liter z alfabetu angielskiego zapisanych wielkimi literami;
+  \item klucz spełnia warunki $a \in \mathbb{Z}_{26}$,
+  $b \in \mathbb{Z}_{26}$ oraz $\gcd(a,26)=1$;
+  \item rozkład częstości liter tekstu jawnego jest porównywany z
+  rozkładem dla języka angielskiego z tabeli 2.1 z wykładu 2.
+\end{itemize}
+
+\section{Metoda kryptoanalizy}
+Każda literę alfabetu utożsamiono z resztą modulo 26, gdzie A=0, B=1, ..., Z=25.
+Dla każdego możliwego $a$ oraz każdego $b$ przekształcając równanie
+\[
+  e(x) = (ax+b) \bmod 26,
+\]
+Niech $e(x) = y$, zatem
+\[
+  x = a^{-1}(y-b) \bmod 26,
+\]
+gdzie $a^{-1}$ jest odwrotnością $a$ modulo 26. W ten sposób otrzymujemy równanie pozwalające na
+odszyfrowanie dowolnego szyfrogramu spełniającego wcześniejsze założenia.
+
+Dopuszczalne wartości
+$a$ to
+\[
+  a \in \{1,3,5,7,9,11,15,17,19,21,23,25\},
+\]
+zatem sprawdzone zostaną maksymalnie $12 \times 26 = 312$ klucze.
+
+\subsection{Histogram częstości liter szyfrogramu}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{images/histogram.png}
+  \caption{Częstość występowania liter w szyfrogramie.}
+  \label{fig:histogram}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Liczba i względna częstość liter w szyfrogramie.}
+  \label{tab:frequencies}
+  \small
+  \begin{tabular}{c*{13}{r}}
+    \toprule
+    Litera & A & B & C & D & E & F & G & H & I & J & K & L & M \\
+    Liczba & 28 & 29 & 43 & 40 & 13 & 36 & 47 & 7 & 83 & 57 & 44 & 0 & 14 \\
+    Częstość [\%] & 4.61 & 4.78 & 7.08 & 6.59 & 2.14 & 5.93 & 7.74 & 1.15 & 13.67 & 9.39 & 7.25 & 0.00 & 2.31 \\
+    \midrule
+    Litera & N & O & P & Q & R & S & T & U & V & W & X & Y & Z \\
+    Liczba & 10 & 0 & 14 & 13 & 3 & 9 & 28 & 13 & 39 & 20 & 7 & 9 & 1 \\
+    Częstość [\%] & 1.65 & 0.00 & 2.31 & 2.14 & 0.49 & 1.48 & 4.61 & 2.14 & 6.43 & 3.29 & 1.15 & 1.48 & 0.16 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\newpage
+\subsection{Porównanie kandydatów na klucz}
+\begin{longtable}{>{\centering\arraybackslash}p{1.2cm}
+                  >{\centering\arraybackslash}p{1.2cm}
+                  >{\centering\arraybackslash}p{1.5cm}
+                  p{6cm} p{3.2cm}}
+  \caption{Porównanie sprawdzonych kluczy.}
+  \label{tab:candidates}\\
+  \toprule
+  $a$ & $b$ & \shortstack{$a^{-1}$\\mod 26} & \shortstack{Fragment tekstu\\jawnego} & \shortstack{Ocena} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  $a$ & $b$ & \shortstack{$a^{-1}$\\mod 26} & \shortstack{Fragment tekstu\\jawnego} & \shortstack{Ocena} \\
+  \midrule
+  \endhead
+  7  & 6  & 15 & \texttt{\small theoldlighthousekeep\ldots} & Tekst poprawny \\
+  17 & 18 & 23 & \texttt{\small btecnznyotbtcgweieeh\ldots} & Nieskuteczny \\
+  7  & 7  & 15 & \texttt{\small espzwowtrseszfdpvppa\ldots} & Nieskuteczny \\
+  3  & 23 & 9  & \texttt{\small ecvbukunrcecbptvjvvm\ldots} & Nieskuteczny \\
+  5  & 15 & 21 & \texttt{\small eijxysyzrieixvnjhjjo\ldots} & Nieskuteczny \\
+  19 & 11 & 11 & \texttt{\small eqtjmumprqeqjdftntti\ldots} & Nieskuteczny \\
+  \bottomrule
+\end{longtable}
+
+\subsection{Obliczenia dla wybranych kandydatów}
+Jeżeli założymy, że dwie litery szyfrogramu $y_1,y_2$ odpowiadają
+literom tekstu jawnego $x_1,x_2$, równania klucza mają postać
+\[
+  y_1 = ax_1+b \pmod{26}, \qquad
+  y_2 = ax_2+b \pmod{26}.
+\]
+Po odjęciu równań otrzymujemy
+\[
+  y_1-y_2 = a(x_1-x_2) \pmod{26}.
+\]
+Zatem aby obliczyć $a$, to $(x_1-x_2)^{-1} \mod 26$ musi istnieć.
+
+Najczęstsze litery szyfrogramu to $I$ oraz $J$, a w języku angielskim $e$ oraz $t$.
+Odpowiadają im wartości liczbowe $I=8$, $J=9$, $D=3$, $e=4$, $t=19$.
+
+\paragraph{Para 1: $I \rightarrow e$, $J \rightarrow t$.}
+Przyjmując $x_1=4$, $y_1=8$, $x_2=19$, $y_2=9$:
+\[
+  a(4-19) \equiv 8-9 \pmod{26}
+  \;\Rightarrow\;
+  11a \equiv 25 \pmod{26}.
+\]
+Ponieważ $11 \cdot 19 = 209 = 8\cdot 26 + 1$, to $11^{-1} \equiv 19 \pmod{26}$, zatem
+\[
+  a \equiv 25 \cdot 19 = 475 \equiv 7 \pmod{26}, \qquad
+  b \equiv y_1 - a x_1 = 8 - 7\cdot 4 = -20 \equiv 6 \pmod{26}.
+\]
+Otrzymano klucz $(a,b)=(7,6)$. Ponieważ $\gcd(7,26)=1$, klucz jest dopuszczalny, a
+$a^{-1} \equiv 15 \pmod{26}$. Odszyfrowanie $d(y)=15(y-6) \bmod 26$ daje tekst
+,,theoldlighthousekeeper\ldots'', czyli sensowny tekst w języku angielskim.
+
+\paragraph{Para 2: $I \rightarrow e$, $D \rightarrow t$.}
+Przyjmując $x_1=4$, $y_1=8$, $x_2=19$, $y_2=3$:
+\[
+  a(4-19) \equiv 8-3 \pmod{26}
+  \;\Rightarrow\;
+  11a \equiv 5 \pmod{26},
+\]
+\[
+  a \equiv 5 \cdot 19 = 95 \equiv 17 \pmod{26}, \qquad
+  b \equiv 8 - 17\cdot 4 = -60 \equiv 18 \pmod{26}.
+\]
+Otrzymano klucz $(a,b)=(17,18)$. Jest on dopuszczalny, ponieważ $\gcd(17,26)=1$ oraz
+$a^{-1} \equiv 23 \pmod{26}$. Odszyfrowanie $d(y)=23(y-18) \bmod 26$ daje jednak ciąg
+,,btecnznyotbtcgweieeh\ldots'', który nie jest tekstem w języku angielskim, zatem
+klucz uznano za nieskuteczny.
+
+\section{Wybranie klucza i odszyfrowanie wiadomości}
+W celu znalezienia $a$, stworzony program wybiera litery z alfabetu angielskiego o największym
+prawdopodobieństwie i przypasowuje je do liter szyfrogramu o największym występowaniu.
+Dzięki tak znalezionym $(a,b)=(7,6)$ odszyfrowany tekst ma postać:
+
+\begin{quote}
+\textit{The old lighthouse keeper climbed the spiral stairs every evening just before sunset.
+He polished the great glass lens, trimmed the wick and watched the dark waves crash against
+the jagged rocks below. Sailors far out at sea trusted his steady light to guide them safely
+home through storms and thick fog. One winter night a fierce gale tore across the bay and the
+lamp flickered and nearly died. The keeper worked until dawn, shielding the flame with his own
+coat and refilling the oil with trembling hands. At sunrise he spotted a small fishing boat
+drifting toward the harbor, its crew waving joyfully from the deck. Years later the village
+built a bronze statue of him beside the pier, and children still leave shells at its feet every summer.}
+\end{quote}
+
+Klucz uznano za właściwy, ponieważ prawdopodobieństwo wystąpienia poszczególnych liter z alfabetu
+angielskiego przekroczyła zadany próg. Nieskuteczne pary kluczy dawały prawdopodobieństwo
+niższe niż jawnie zadana wartość progu.
+
+\section{Implementacja}
+Kryptoanalizę zaimplementowano w języku C++.
+Program pozwala na kryptoanalizę szyfrogramu przy użyciu \texttt{decode} oraz podaniu szyfrogramu.
+Kod źródłowy znajduje się na końcu sprawozdania.
+
+
+\section{Wpływ długości szyfrogramu na czas dekodowania oraz poprawność znalezionej wiadomości}
+W celu zmierzenia czasu dekodowania szyfrogramu oraz poprawności odszyfrowanej wiadomości
+został stworzony krótki benchmark, który dla pewnego tekstu wybiera ilość szyfrowanych liter oraz
+dla takiej wiadomości szyfruje ją, a nastepnie próbuje ją złamać.
+
+Wyniki testu znajdują się w tabeli poniżej
+
+\begin{table}[H]
+  \centering
+  \caption{Wyniki testu mierzącego czas łamania szyfrogramu oraz poprawność tekstu.}
+  \label{tab:benchmark}
+  \small
+  \begin{tabular}{rrrc}
+    \toprule
+    Długość & Mediana [$\mu$s] & Sprawdzone klucze & Klucz poprawny \\
+    \midrule
+       10 &    4.5 &  3 & NIE \\
+       20 &    6.4 &  5 & NIE \\
+       30 &    6.1 &  4 & tak \\
+       50 &    9.4 &  8 & tak \\
+       75 &    7.2 &  4 & tak \\
+      100 &    6.7 &  2 & tak \\
+      200 &    8.6 &  3 & tak \\
+      500 &    9.9 &  1 & tak \\
+     1000 &   13.8 &  1 & tak \\
+     5000 &   49.1 &  1 & tak \\
+    10000 &  107.0 &  1 & tak \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Wyniki pokazują, że dla krótkich wiadomości algorytm ma problem w znalezieniu poprawnego tekstu wynikowego.
+Wraz ze wzrostem długości tekstu algorytm potrzebuje coraz mniej prób, aby poprawnie zidentyfikować
+poprawną parę $(a,b)$. Natomiast czas łamania szyfrogramu rośnie liniowo do pierwotnej długości wiadomości.
+
+
+\section{Dowód funkcji szyfrującej}
+\subsection{Teza}
+Funkcja
+\[
+  e(x) = (ax+b) \bmod 26
+\]
+jest różnowartościowa na $\mathbb{Z}_{26}$ wtedy i tylko wtedy, gdy
+$\gcd(a,26)=1$.
+
+\subsection{Dowód}
+Załóżmy najpierw, że $\gcd(a,26)=1$. Dodatkowo niech istnieje
+$a^{-1}$ takie, że $a^{-1}a\equiv 1\pmod{26}$. Jeśli
+$e(x_1)=e(x_2)$, to
+\[
+  ax_1+b \equiv ax_2+b \pmod{26},
+  \quad\text{czyli}\quad
+  a(x_1-x_2)\equiv 0\pmod{26}.
+\]
+Pomnożenie obu stron przez $a^{-1}$ daje
+$x_1\equiv x_2\pmod{26}$. Zatem $e$ jest różnowartościowa.
+
+Jeśli natomiast założymy, że $d=\gcd(a,26)>1$. Wtedy $t=26/d$ jest
+niezerową resztą modulo 26, a $at=(a/d)\cdot 26$ jest podzielne przez
+26. Dla dowolnego $x\in\mathbb{Z}_{26}$ zachodzi więc
+\[
+  e(x+t) = (a(x+t)+b)\bmod 26
+         = (ax+b+at)\bmod 26
+         = e(x).
+\]
+Ponieważ $t\not\equiv 0\pmod{26}$, argumenty $x$ i $x+t$ są różne, zatem funkcja nie jest
+różnowartościowa.
+
+Wynika stąd równoważność: szyfrowanie afiniczne jest odwracalne wtedy
+i tylko wtedy, gdy $\gcd(a,26)=1$.
+
+\section{Wnioski}
+W ramach laboratorium udało się skutecznie złamać otrzymany szyfrogram dzięki stworzonemu w języku
+C++ programowi. Znaleziona para kluczy $(a,b)$ wynosi $(7,6)$, która poprawnie dekoduje otrzymany
+szyfrogram do wiadomości zapisanej w języku angielskim.
+
+Dodatkowo w ramach laboratorium dzięki dowodowi matematycznemu udało się dowieźć, że funkcja
+szyfrująca $e(x) = (ax+b) \mod 26$ jest różnowartościowa wtedy i tylko wtedy gdy $\gcd(a,26) = 1$.
+
+\appendix
+\section{Kod źródłowy}
+\subsection{affine.hpp}
+\lstinputlisting{../affine.hpp}
+\subsection{affine.cpp}
+\lstinputlisting{../affine.cpp}
+\subsection{main.cpp}
+\lstinputlisting{../main.cpp}
+
+\end{document}
