@@ -1,0 +1,61 @@
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{llrrrrrrr}
+\caption{Czasy szyfrowania i deszyfrowania (30 pomiarów, 2 pominięte rozgrzewkowe) oraz przepustowość wyznaczona z mediany.}\label{tab:cipher}\\
+\toprule
+Algorytm & Rozmiar & \multicolumn{3}{c}{Szyfrowanie} & \multicolumn{3}{c}{Deszyfrowanie} & MB/s \\ & & średnia & mediana & p95 & średnia & mediana & p95 & (enc/dec) \\
+\midrule\endfirsthead
+\toprule
+Algorytm & Rozmiar & \multicolumn{3}{c}{Szyfrowanie} & \multicolumn{3}{c}{Deszyfrowanie} & MB/s \\ & & średnia & mediana & p95 & średnia & mediana & p95 & (enc/dec) \\
+\midrule\endhead
+AES-128-GCM & 128 B & 307 ns & 309 ns & 319 ns & 284 ns & 278 ns & 299 ns & 395 / 439 \\
+AES-128-GCM & 512 B & 367 ns & 361 ns & 381 ns & 345 ns & 340 ns & 360 ns & 1\,353 / 1\,436 \\
+AES-128-GCM & 2 KB & 458 ns & 453 ns & 470 ns & 432 ns & 432 ns & 453 ns & 4\,312 / 4\,521 \\
+AES-128-GCM & 8 KB & 800 ns & 803 ns & 810 ns & 773 ns & 772 ns & 788 ns & 9\,729 / 10\,120 \\
+AES-128-GCM & 32 KB & 2.18 $\mu$s & 2.17 $\mu$s & 2.19 $\mu$s & 2.17 $\mu$s & 2.15 $\mu$s & 2.16 $\mu$s & 14\,381 / 14\,521 \\
+AES-128-GCM & 1 MB & 61.5 $\mu$s & 60.6 $\mu$s & 63.3 $\mu$s & 61.5 $\mu$s & 59.6 $\mu$s & 75.4 $\mu$s & 16\,504 / 16\,788 \\
+AES-128-GCM & 4 MB & 280 $\mu$s & 275 $\mu$s & 327 $\mu$s & 251 $\mu$s & 248 $\mu$s & 267 $\mu$s & 14\,561 / 16\,130 \\
+AES-128-GCM & 16 MB & 1.26 ms & 1.13 ms & 2.03 ms & 1.23 ms & 1.06 ms & 1.74 ms & 14\,099 / 15\,057 \\
+\midrule
+AES-256-GCM & 128 B & 319 ns & 320 ns & 330 ns & 293 ns & 289 ns & 309 ns & 382 / 422 \\
+AES-256-GCM & 512 B & 369 ns & 370 ns & 392 ns & 357 ns & 350 ns & 376 ns & 1\,320 / 1\,393 \\
+AES-256-GCM & 2 KB & 483 ns & 484 ns & 505 ns & 459 ns & 458 ns & 479 ns & 4\,035 / 4\,264 \\
+AES-256-GCM & 8 KB & 872 ns & 875 ns & 881 ns & 857 ns & 855 ns & 871 ns & 8\,929 / 9\,137 \\
+AES-256-GCM & 32 KB & 2.44 $\mu$s & 2.43 $\mu$s & 2.46 $\mu$s & 2.65 $\mu$s & 2.42 $\mu$s & 2.45 $\mu$s & 12\,855 / 12\,908 \\
+AES-256-GCM & 1 MB & 70 $\mu$s & 68.5 $\mu$s & 80 $\mu$s & 70.8 $\mu$s & 68.6 $\mu$s & 82.1 $\mu$s & 14\,596 / 14\,576 \\
+AES-256-GCM & 4 MB & 286 $\mu$s & 278 $\mu$s & 316 $\mu$s & 288 $\mu$s & 286 $\mu$s & 312 $\mu$s & 14\,391 / 13\,986 \\
+AES-256-GCM & 16 MB & 1.29 ms & 1.27 ms & 1.48 ms & 1.21 ms & 1.2 ms & 1.35 ms & 12\,597 / 13\,362 \\
+\midrule
+3DES-168-CBC & 128 B & 3.46 $\mu$s & 3.46 $\mu$s & 3.47 $\mu$s & 3.34 $\mu$s & 3.34 $\mu$s & 3.36 $\mu$s & 35.3 / 36.6 \\
+3DES-168-CBC & 512 B & 12.5 $\mu$s & 12.3 $\mu$s & 13.5 $\mu$s & 12.3 $\mu$s & 11.8 $\mu$s & 12.8 $\mu$s & 39.8 / 41.3 \\
+3DES-168-CBC & 2 KB & 49.5 $\mu$s & 47.4 $\mu$s & 55.6 $\mu$s & 45.8 $\mu$s & 45.6 $\mu$s & 47.1 $\mu$s & 41.2 / 42.9 \\
+3DES-168-CBC & 8 KB & 197 $\mu$s & 189 $\mu$s & 201 $\mu$s & 184 $\mu$s & 182 $\mu$s & 193 $\mu$s & 41.3 / 42.9 \\
+3DES-168-CBC & 32 KB & 776 $\mu$s & 767 $\mu$s & 828 $\mu$s & 741 $\mu$s & 738 $\mu$s & 772 $\mu$s & 40.8 / 42.3 \\
+3DES-168-CBC & 1 MB & 24.6 ms & 24.4 ms & 25.4 ms & 23.6 ms & 23.4 ms & 24.4 ms & 40.9 / 42.7 \\
+3DES-168-CBC & 4 MB & 98.7 ms & 98.6 ms & 101 ms & 94.8 ms & 94.9 ms & 96.2 ms & 40.6 / 42.2 \\
+3DES-168-CBC & 16 MB & 393 ms & 393 ms & 396 ms & 379 ms & 378 ms & 382 ms & 40.7 / 42.3 \\
+\midrule
+RSA-2048-OAEP & 1 B & 16 $\mu$s & 14.6 $\mu$s & 21.6 $\mu$s & 195 $\mu$s & 180 $\mu$s & 263 $\mu$s & 0.0653 / 0.00531 \\
+RSA-2048-OAEP & 32 B & 16.5 $\mu$s & 14.6 $\mu$s & 21 $\mu$s & 191 $\mu$s & 180 $\mu$s & 218 $\mu$s & 2.1 / 0.169 \\
+RSA-2048-OAEP & 64 B & 16.2 $\mu$s & 14.6 $\mu$s & 20.9 $\mu$s & 193 $\mu$s & 181 $\mu$s & 207 $\mu$s & 4.19 / 0.338 \\
+RSA-2048-OAEP & 128 B & 17.8 $\mu$s & 14.6 $\mu$s & 20.9 $\mu$s & 195 $\mu$s & 180 $\mu$s & 238 $\mu$s & 8.35 / 0.677 \\
+RSA-2048-OAEP & 190 B & 15.9 $\mu$s & 14.6 $\mu$s & 20.9 $\mu$s & 192 $\mu$s & 185 $\mu$s & 211 $\mu$s & 12.4 / 0.979 \\
+\midrule
+RSA-3072-OAEP & 1 B & 30.8 $\mu$s & 27.7 $\mu$s & 37.4 $\mu$s & 538 $\mu$s & 521 $\mu$s & 560 $\mu$s & 0.0344 / 0.00183 \\
+RSA-3072-OAEP & 32 B & 31.3 $\mu$s & 33.4 $\mu$s & 36.6 $\mu$s & 545 $\mu$s & 531 $\mu$s & 606 $\mu$s & 0.914 / 0.0574 \\
+RSA-3072-OAEP & 64 B & 33.1 $\mu$s & 33.4 $\mu$s & 49 $\mu$s & 559 $\mu$s & 528 $\mu$s & 734 $\mu$s & 1.83 / 0.116 \\
+RSA-3072-OAEP & 128 B & 32.4 $\mu$s & 33.5 $\mu$s & 43.5 $\mu$s & 547 $\mu$s & 524 $\mu$s & 607 $\mu$s & 3.64 / 0.233 \\
+RSA-3072-OAEP & 190 B & 31.5 $\mu$s & 33.6 $\mu$s & 34.6 $\mu$s & 546 $\mu$s & 527 $\mu$s & 587 $\mu$s & 5.39 / 0.344 \\
+RSA-3072-OAEP & 256 B & 30.7 $\mu$s & 30.8 $\mu$s & 34.4 $\mu$s & 545 $\mu$s & 525 $\mu$s & 580 $\mu$s & 7.94 / 0.465 \\
+RSA-3072-OAEP & 300 B & 31.4 $\mu$s & 30.7 $\mu$s & 35.8 $\mu$s & 550 $\mu$s & 528 $\mu$s & 637 $\mu$s & 9.32 / 0.542 \\
+\midrule
+RSA-4096-OAEP & 1 B & 56 $\mu$s & 51.3 $\mu$s & 81.3 $\mu$s & 1.2 ms & 1.14 ms & 1.67 ms & 0.0186 / 0.000838 \\
+RSA-4096-OAEP & 32 B & 50.7 $\mu$s & 51.2 $\mu$s & 54.5 $\mu$s & 1.14 ms & 1.12 ms & 1.17 ms & 0.596 / 0.0272 \\
+RSA-4096-OAEP & 64 B & 51.3 $\mu$s & 51.2 $\mu$s & 55.2 $\mu$s & 1.15 ms & 1.13 ms & 1.23 ms & 1.19 / 0.0542 \\
+RSA-4096-OAEP & 128 B & 51.6 $\mu$s & 51.5 $\mu$s & 58 $\mu$s & 1.15 ms & 1.14 ms & 1.18 ms & 2.37 / 0.108 \\
+RSA-4096-OAEP & 190 B & 52.7 $\mu$s & 51.5 $\mu$s & 63.1 $\mu$s & 1.17 ms & 1.15 ms & 1.23 ms & 3.52 / 0.158 \\
+RSA-4096-OAEP & 256 B & 51.6 $\mu$s & 51.3 $\mu$s & 56.2 $\mu$s & 1.16 ms & 1.14 ms & 1.19 ms & 4.76 / 0.214 \\
+RSA-4096-OAEP & 300 B & 52.7 $\mu$s & 51.1 $\mu$s & 56.9 $\mu$s & 1.2 ms & 1.13 ms & 1.74 ms & 5.59 / 0.254 \\
+\bottomrule
+\end{longtable}
+}

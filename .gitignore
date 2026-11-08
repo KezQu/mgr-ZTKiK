@@ -6,3 +6,8 @@
 *.out
 *.synctex.gz
 *.toc
+
+lab2/.venv/
+lab2/bench
+lab2/bench.log
+__pycache__/

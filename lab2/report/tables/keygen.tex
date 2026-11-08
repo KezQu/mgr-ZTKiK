@@ -1,0 +1,46 @@
+\begin{longtable}{llrrrrr}
+\caption{Czas generowania kluczy (statystyki czasu pojedynczego klucza oraz łączny czas serii).}\label{tab:keygen}\\
+\toprule
+Algorytm & Liczba kluczy & Średnia & Mediana & p95 & Suma & Czas serii \\
+\midrule\endfirsthead
+\toprule Algorytm & Liczba kluczy & Średnia & Mediana & p95 & Suma & Czas serii \\ \midrule\endhead
+RSA-2048 & 1 & 85.7 ms & 85.7 ms & 85.7 ms & 85.7 ms & 85.7 ms \\
+RSA-2048 & 10 & 140 ms & 135 ms & 246 ms & 1.4 s & 1.4 s \\
+RSA-2048 & 100 & 128 ms & 120 ms & 238 ms & 12.8 s & 12.8 s \\
+RSA-2048 & 1\,000 & 116 ms & 102 ms & 237 ms & 116 s & 116 s \\
+\midrule
+RSA-3072 & 1 & 184 ms & 184 ms & 184 ms & 184 ms & 184 ms \\
+RSA-3072 & 10 & 330 ms & 346 ms & 498 ms & 3.3 s & 3.3 s \\
+RSA-3072 & 100 & 337 ms & 278 ms & 667 ms & 33.7 s & 33.7 s \\
+RSA-3072 & 1\,000 & 366 ms & 327 ms & 761 ms & 366 s & 366 s \\
+\midrule
+RSA-4096 & 1 & 1.15 s & 1.15 s & 1.15 s & 1.15 s & 1.15 s \\
+RSA-4096 & 10 & 971 ms & 864 ms & 1.53 s & 9.71 s & 9.71 s \\
+RSA-4096 & 100 & 933 ms & 816 ms & 1.85 s & 93.3 s & 93.3 s \\
+RSA-4096 & 1\,000 & 843 ms & 730 ms & 1.72 s & 843 s & 843 s \\
+\midrule
+AES-128 & 1 & 555 ns & 555 ns & 555 ns & 555 ns & 597 ns \\
+AES-128 & 10 & 705 ns & 412 ns & 1.96 $\mu$s & 7.05 $\mu$s & 7.33 $\mu$s \\
+AES-128 & 100 & 422 ns & 412 ns & 484 ns & 42.2 $\mu$s & 44.3 $\mu$s \\
+AES-128 & 1\,000 & 420 ns & 402 ns & 432 ns & 420 $\mu$s & 442 $\mu$s \\
+AES-128 & 10\,000 & 418 ns & 401 ns & 422 ns & 4.18 ms & 4.39 ms \\
+AES-128 & 100\,000 & 423 ns & 402 ns & 432 ns & 42.3 ms & 45.2 ms \\
+AES-128 & 1\,000\,000 & 436 ns & 402 ns & 432 ns & 436 ms & 472 ms \\
+\midrule
+AES-256 & 1 & 772 ns & 772 ns & 772 ns & 772 ns & 813 ns \\
+AES-256 & 10 & 838 ns & 561 ns & 2.13 $\mu$s & 8.38 $\mu$s & 8.66 $\mu$s \\
+AES-256 & 100 & 468 ns & 412 ns & 690 ns & 46.8 $\mu$s & 48.9 $\mu$s \\
+AES-256 & 1\,000 & 423 ns & 402 ns & 494 ns & 423 $\mu$s & 445 $\mu$s \\
+AES-256 & 10\,000 & 423 ns & 402 ns & 422 ns & 4.23 ms & 4.44 ms \\
+AES-256 & 100\,000 & 414 ns & 402 ns & 422 ns & 41.4 ms & 43.6 ms \\
+AES-256 & 1\,000\,000 & 444 ns & 402 ns & 432 ns & 444 ms & 468 ms \\
+\midrule
+3DES-168 & 1 & 803 ns & 803 ns & 803 ns & 803 ns & 844 ns \\
+3DES-168 & 10 & 939 ns & 551 ns & 2.64 $\mu$s & 9.39 $\mu$s & 9.69 $\mu$s \\
+3DES-168 & 100 & 536 ns & 463 ns & 725 ns & 53.6 $\mu$s & 55.8 $\mu$s \\
+3DES-168 & 1\,000 & 456 ns & 443 ns & 545 ns & 456 $\mu$s & 477 $\mu$s \\
+3DES-168 & 10\,000 & 451 ns & 442 ns & 463 ns & 4.51 ms & 4.73 ms \\
+3DES-168 & 100\,000 & 451 ns & 443 ns & 463 ns & 45.1 ms & 47.8 ms \\
+3DES-168 & 1\,000\,000 & 466 ns & 443 ns & 463 ns & 466 ms & 495 ms \\
+\bottomrule
+\end{longtable}
