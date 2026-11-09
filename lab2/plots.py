@@ -8,12 +8,17 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.pyplot as plt
 
-MB = 1024 * 1024
+KIB = 1024
+MIB = 1024 * KIB
 COLORS = {
-    "RSA-2048": "tab:red", "RSA-3072": "tab:orange", "RSA-4096": "tab:brown",
-    "AES-128": "tab:blue", "AES-256": "tab:cyan", "3DES-168": "tab:green",
+    "RSA-2048": "tab:red",
+    "RSA-3072": "tab:orange",
+    "RSA-4096": "tab:brown",
+    "AES-128": "tab:blue",
+    "AES-256": "tab:cyan",
+    "3DES-168": "tab:green",
 }
 FAMILY_TITLES = {"RSA": "RSA", "AES": "AES", "3DES": "3DES"}
 
@@ -31,10 +36,10 @@ def fmt_time(ns: float) -> str:
 
 
 def fmt_size(b: int) -> str:
-    if b >= MB:
-        return f"{b // MB} MB"
-    if b >= 1024:
-        return f"{b // 1024} KB"
+    if b >= MIB:
+        return f"{b // MIB} MiB"
+    if b >= KIB:
+        return f"{b // KIB} KiB"
     return f"{b} B"
 
 
@@ -50,6 +55,7 @@ def tex_thr(mbps: float) -> str:
 
 # ------------------------------------------------------------------ keygen --
 
+
 def plot_keygen(data, out: Path):
     by_alg = defaultdict(list)
     for r in data["keygen"]:
@@ -59,11 +65,16 @@ def plot_keygen(data, out: Path):
     fig, ax = plt.subplots(figsize=(8, 5))
     for alg, rows in by_alg.items():
         rows.sort(key=lambda r: r["count"])
-        ax.plot([r["count"] for r in rows], [r["series_wall_ns"] / 1e9 for r in rows],
-                "o-", label=alg, color=COLORS.get(alg))
+        ax.plot(
+            [r["count"] for r in rows],
+            [r["series_wall_ns"] / 1e9 for r in rows],
+            "o-",
+            label=alg,
+            color=COLORS.get(alg),
+        )
     ax.set_xscale("log")
     ax.set_yscale("log")
-    ax.set_xlabel("Liczba generowanych kluczy (użytkowników)")
+    ax.set_xlabel("Liczba generowanych kluczy")
     ax.set_ylabel("Łączny czas generowania serii [s]")
     ax.set_title("Łączny czas generowania kluczy vs liczba kluczy")
     ax.grid(True, which="both", alpha=0.3)
@@ -83,16 +94,38 @@ def plot_keygen(data, out: Path):
             x = [r["count"] for r in rows]
             unit = 1e6 if fam == "RSA" else 1e3
             c = COLORS.get(alg)
-            ax.plot(x, [r["per_key"]["mean_ns"] / unit for r in rows], "o-", color=c, label=f"{alg} średnia")
-            ax.plot(x, [r["per_key"]["median_ns"] / unit for r in rows], "s--", color=c, label=f"{alg} mediana")
-            ax.plot(x, [r["per_key"]["p95_ns"] / unit for r in rows], "^:", color=c, label=f"{alg} p95")
+            ax.plot(
+                x,
+                [r["per_key"]["mean_ns"] / unit for r in rows],
+                "o-",
+                color=c,
+                label=f"{alg} średnia",
+            )
+            ax.plot(
+                x,
+                [r["per_key"]["median_ns"] / unit for r in rows],
+                "s--",
+                color=c,
+                label=f"{alg} mediana",
+            )
+            ax.plot(
+                x,
+                [r["per_key"]["p95_ns"] / unit for r in rows],
+                "^:",
+                color=c,
+                label=f"{alg} p95",
+            )
         ax.set_xscale("log")
         ax.set_xlabel("Liczba kluczy w serii")
-        ax.set_ylabel("Czas jednego klucza [ms]" if fam == "RSA" else "Czas jednego klucza [µs]")
+        ax.set_ylabel(
+            "Czas jednego klucza [ms]"
+            if fam == "RSA"
+            else "Czas jednego klucza [µs]"
+        )
         ax.set_title(FAMILY_TITLES[fam])
         ax.grid(True, which="both", alpha=0.3)
         ax.legend(fontsize=7)
-    fig.suptitle("Czas generowania pojedynczego klucza (w ramach szyfru)")
+    fig.suptitle("Czas generowania pojedynczego klucza")
     fig.tight_layout()
     fig.savefig(out / "keygen_per_key_family.png", dpi=150)
     plt.close(fig)
@@ -108,7 +141,7 @@ def plot_keygen(data, out: Path):
     ax.set_yscale("log")
     ax.set_xlabel("Liczba kluczy w serii")
     ax.set_ylabel("Czas jednego klucza [µs]")
-    ax.set_title("Czas generowania pojedynczego klucza – wszystkie szyfry")
+    ax.set_title("Czas generowania pojedynczego klucza dla wszystkich szyfrów")
     ax.grid(True, which="both", alpha=0.3)
     ax.legend(fontsize=8)
     fig.tight_layout()
@@ -119,8 +152,7 @@ def plot_keygen(data, out: Path):
 def table_keygen(data, out: Path):
     lines = [
         r"\begin{longtable}{llrrrrr}",
-        r"\caption{Czas generowania kluczy (statystyki czasu pojedynczego klucza oraz łączny czas serii).}"
-        r"\label{tab:keygen}\\",
+        r"\caption{Czas generowania dla serii kluczy oraz pojedynczego klucza.}\label{tab:keygen}\\",
         r"\toprule",
         r"Algorytm & Liczba kluczy & Średnia & Mediana & p95 & Suma & Czas serii \\",
         r"\midrule\endfirsthead",
@@ -134,13 +166,16 @@ def table_keygen(data, out: Path):
         s = r["per_key"]
         lines.append(
             f"{r['algorithm']} & {r['count']:,} & {tex_time(s['mean_ns'])} & {tex_time(s['median_ns'])} & "
-            f"{tex_time(s['p95_ns'])} & {tex_time(s['total_ns'])} & {tex_time(r['series_wall_ns'])} \\\\".replace(",", r"\,")
+            f"{tex_time(s['p95_ns'])} & {tex_time(s['total_ns'])} & {tex_time(r['series_wall_ns'])} \\\\".replace(
+                ",", r"\,"
+            )
         )
     lines += [r"\bottomrule", r"\end{longtable}"]
     (out / "keygen.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 # ------------------------------------------------------------------ cipher --
+
 
 def plot_cipher(data, out: Path):
     by_alg = defaultdict(list)
@@ -174,29 +209,47 @@ def plot_cipher(data, out: Path):
     fig, axes = plt.subplots(1, 3, figsize=(16, 5))
     for ax, fam in zip(axes, ["AES", "3DES", "RSA"]):
         time_panel(ax, fams[fam], 1e3, "µs", fam)
-    fig.suptitle("Czas szyfrowania i deszyfrowania vs rozmiar danych (w ramach szyfru)")
+    fig.suptitle("Czas szyfrowania i deszyfrowania vs rozmiar danych")
     fig.tight_layout()
     fig.savefig(out / "cipher_time_family.png", dpi=150)
     plt.close(fig)
 
     # 2b. Zbiorczo.
     fig, ax = plt.subplots(figsize=(9, 6))
-    time_panel(ax, list(by_alg), 1e3, "µs", "Czas szyfrowania i deszyfrowania vs rozmiar danych – wszystkie szyfry")
+    time_panel(
+        ax,
+        list(by_alg),
+        1e3,
+        "µs",
+        "Czas szyfrowania i deszyfrowania vs rozmiar danych dla wszystkich szyfrów",
+    )
     fig.tight_layout()
     fig.savefig(out / "cipher_time_all.png", dpi=150)
     plt.close(fig)
 
-    # 3. Przepustowość (MB/s, 1 MB = 2^20 B) na podstawie mediany.
+    # 3. Przepustowość (MiB/s) na podstawie mediany.
     fig, axes = plt.subplots(1, 2, figsize=(15, 5.5))
-    for ax, op, title in ((axes[0], "encrypt", "Szyfrowanie"), (axes[1], "decrypt", "Deszyfrowanie")):
+    for ax, op, title in (
+        (axes[0], "encrypt", "Szyfrowanie"),
+        (axes[1], "decrypt", "Deszyfrowanie"),
+    ):
         for alg, rows in by_alg.items():
             x = [r["size_bytes"] for r in rows]
-            thr = [r["size_bytes"] / MB / (r[op]["median_ns"] / 1e9) for r in rows]
-            ax.plot(x, thr, "o-", label=alg, color=COLORS.get(base_name(alg)), markersize=4)
+            thr = [
+                r["size_bytes"] / MIB / (r[op]["median_ns"] / 1e9) for r in rows
+            ]
+            ax.plot(
+                x,
+                thr,
+                "o-",
+                label=alg,
+                color=COLORS.get(base_name(alg)),
+                markersize=4,
+            )
         ax.set_xscale("log", base=2)
         ax.set_yscale("log")
         ax.set_xlabel("Rozmiar danych [B]")
-        ax.set_ylabel("Przepustowość [MB/s] (z mediany)")
+        ax.set_ylabel("Przepustowość [MiB/s] (z mediany)")
         ax.set_title(f"{title} – przepustowość vs rozmiar danych")
         ax.grid(True, which="both", alpha=0.3)
         ax.legend(fontsize=8)
@@ -206,16 +259,21 @@ def plot_cipher(data, out: Path):
 
 
 def table_cipher(data, out: Path):
-    head = (r"Algorytm & Rozmiar & \multicolumn{3}{c}{Szyfrowanie} & \multicolumn{3}{c}{Deszyfrowanie} & MB/s \\"
-            r" & & średnia & mediana & p95 & średnia & mediana & p95 & (enc/dec) \\")
+    head = (
+        r"Algorytm & Rozmiar & \multicolumn{3}{c}{Szyfrowanie} & \multicolumn{3}{c}{Deszyfrowanie} & MiB/s \\"
+        r" & & średnia & mediana & p95 & średnia & mediana & p95 & (enc/dec) \\"
+    )
     lines = [
         r"{\footnotesize",
         r"\setlength{\tabcolsep}{3pt}",
         r"\begin{longtable}{llrrrrrrr}",
-        r"\caption{Czasy szyfrowania i deszyfrowania (30 pomiarów, 2 pominięte rozgrzewkowe) "
-        r"oraz przepustowość wyznaczona z mediany.}\label{tab:cipher}\\",
-        r"\toprule", head, r"\midrule\endfirsthead",
-        r"\toprule", head, r"\midrule\endhead",
+        r"\caption{Czasy szyfrowania i deszyfrowania oraz przepustowość.}\label{tab:cipher}\\",
+        r"\toprule",
+        head,
+        r"\midrule\endfirsthead",
+        r"\toprule",
+        head,
+        r"\midrule\endhead",
     ]
     prev = None
     for r in data["cipher"]:
@@ -223,8 +281,8 @@ def table_cipher(data, out: Path):
             lines.append(r"\midrule")
         prev = r["algorithm"]
         e, d = r["encrypt"], r["decrypt"]
-        te = r["size_bytes"] / MB / (e["median_ns"] / 1e9)
-        td = r["size_bytes"] / MB / (d["median_ns"] / 1e9)
+        te = r["size_bytes"] / MIB / (e["median_ns"] / 1e9)
+        td = r["size_bytes"] / MIB / (d["median_ns"] / 1e9)
         lines.append(
             f"{r['algorithm']} & {fmt_size(r['size_bytes'])} & {tex_time(e['mean_ns'])} & {tex_time(e['median_ns'])} & "
             f"{tex_time(e['p95_ns'])} & {tex_time(d['mean_ns'])} & {tex_time(d['median_ns'])} & "

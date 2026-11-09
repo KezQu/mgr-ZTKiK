@@ -61,7 +61,7 @@ Celem laboratorium jest praktyczne porównanie wydajności szyfrów RSA, 3DES or
 w dwóch obszarach:
 \begin{enumerate}
   \item czasu generowania kluczy dla rosnącej liczby użytkowników (1, 10, 100, 1000, \dots{} kluczy),
-  \item czasu szyfrowania i deszyfrowania wiadomości o rosnącej wielkości (od 128\,B do 16\,MB).
+  \item czasu szyfrowania i deszyfrowania wiadomości o rosnącej wielkości (od 128\,B do 16\,MiB).
 \end{enumerate}
 Porównanie wykonano zarówno w ramach danego szyfru (różne długości klucza), jak i zbiorczo
 dla wszystkich szyfrów.
@@ -71,7 +71,7 @@ tabelę rekomendacji zastosowania poszczególnych algorytmów.
 
 \section{Środowisko testowe}
 Program do benchmarku został napisany w języku C++ z wykorzystaniem biblioteki kryptograficznej
-OpenSSL. Program zapisuje wyniki do pliku JSON, na podstawie którego skrypt w języku python
+OpenSSL. Program zapisuje wyniki do pliku JSON, na podstawie którego skrypt w języku Python3
 przy użyciu matplotlib generuje wykresy oraz tabele zamieszczone w sprawozdaniu.
 
 \begin{table}[H]
@@ -80,144 +80,97 @@ przy użyciu matplotlib generuje wykresy oraz tabele zamieszczone w sprawozdaniu
   \label{tab:env}
   \begin{tabular}{>{\raggedright}p{4.2cm}p{10.3cm}}
     \toprule
-    Element                    & Wartość                                                                                                                              \\
+    Element                    & Wartość                                                                       \\
     \midrule
-    Język programowania        & C++17                                                                                                                                \\
-    Kompilator                 & g++ 13.3.0 (Ubuntu 13.3.0-6ubuntu2\textasciitilde24.04.1), flagi \texttt{-O2}                                                        \\
-    Biblioteka kryptograficzna & OpenSSL 3.0.13                                                                                                                       \\
-    Analiza i wykresy          & Python 3.13.5, matplotlib 3.11.2                                                                                                     \\
-    Procesor (CPU)             & AMD Ryzen AI 7 350, 2.0\,GHz do 5.0\,GHz (boost); 8 rdzeni / 16 wątków; rozszerzenia AES-NI, VAES, VPCLMULQDQ, SHA-NI, AVX2, AVX-512 \\
-    Pamięć RAM                 & 16\,GB                                                                                                                               \\
-    System operacyjny          & Ubuntu 24.04.5 LTS na WSL2 (jądro Linux 6.6.114.1-microsoft-standard-WSL2, x86\_64), host Windows                                    \\
+    Język programowania        & C++17                                                                         \\
+    Kompilator                 & g++ 13.3.0 (Ubuntu 13.3.0-6ubuntu2\textasciitilde24.04.1), flagi \texttt{-O2} \\
+    Biblioteka kryptograficzna & OpenSSL 3.0.13                                                                \\
+    Analiza i wykresy          & Python 3.13.5, matplotlib 3.11.2                                              \\
+    CPU                        & AMD Ryzen AI 7 350, 2.0\,GHz do 5.0\,GHz, 8 rdzeni / 16 wątków                \\
+    Pamięć RAM                 & 16\,GB                                                                        \\
+    System operacyjny          & Ubuntu 24.04.5 LTS na WSL2 (jądro Linux 6.6.114.1-microsoft-standard-WSL2)    \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\section{Metodologia}
+\section{Sposób działania}
 \subsection{Algorytmy i długości kluczy}
 Długości kluczy dobrano zgodnie z rekomendacjami NIST, które przypisują algorytmom tzw.
-\emph{siłę bezpieczeństwa} wyrażoną w bitach (tab.~\ref{tab:strength}).
+\emph{siłę bezpieczeństwa} wyrażoną w bitach (tab. \ref{tab:strength}).
 
 \begin{table}[H]
   \centering
-  \caption{Badane algorytmy, tryby i siła bezpieczeństwa wg NIST SP 800-57 Part 1 Rev.~5.}
+  \caption{Badane algorytmy, tryby i siła bezpieczeństwa wg NIST.}
   \label{tab:strength}
   \small
   \begin{tabular}{llc>{\raggedright\arraybackslash}p{3.6cm}}
     \toprule
-    Algorytm           & Tryb / dopełnienie           & Siła [bit]        & Status wg NIST                      \\
+    Algorytm            & Tryb                         & Siła [bit]        & Status wg NIST                      \\
     \midrule
-    RSA-2048           & OAEP (SHA-256, MGF1)         & 112               & dopuszczony do 2030 r.              \\
-    RSA-3072           & OAEP (SHA-256, MGF1)         & 128               & dopuszczony                         \\
-    RSA-4096 (opcj.)   & OAEP (SHA-256, MGF1)         & $\approx$128--152 & dopuszczony                         \\
-    AES-128            & GCM (IV 96 bit, tag 128 bit) & 128               & dopuszczony                         \\
-    AES-256            & GCM (IV 96 bit, tag 128 bit) & 256               & dopuszczony                         \\
-    3DES-168 (opcja 1) & CBC, PKCS\#7                 & 112               & szyfrowanie niedozwolone od 2024 r. \\
+    RSA-2048            & OAEP (SHA-256, MGF1)         & 112               & dopuszczony do 2030 r.              \\
+    RSA-3072            & OAEP (SHA-256, MGF1)         & 128               & dopuszczony                         \\
+    RSA-4096            & OAEP (SHA-256, MGF1)         & $\approx$128--152 & dopuszczony                         \\
+    AES-128             & GCM (IV 96 bit, tag 128 bit) & 128               & dopuszczony                         \\
+    AES-256             & GCM (IV 96 bit, tag 128 bit) & 256               & dopuszczony                         \\
+    3DES-168 (option 1) & CBC, PKCS\#7                 & 112               & szyfrowanie niedozwolone od 2024 r. \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \subsection{Generowanie kluczy}
-Dla każdego algorytmu wykonano serie generowania $N \in \{1, 10, 100, 1000\}$ kluczy RSA oraz
-$N \in \{1, 10, \dots, 10^6\}$ kluczy symetrycznych (każda seria jest niezależnym przebiegiem).
-Dla każdego klucza zmierzono czas jego wygenerowania, a następnie obliczono średnią, medianę
-i 95.~percentyl (p95, interpolacja liniowa). Zmierzono też łączny czas wygenerowania całej
-serii. Wygenerowane klucze są przechowywane w pamięci do końca serii, co odpowiada
-„bazie kluczy” użytkowników. Przed seriami każdego algorytmu wygenerowano jeden klucz
-rozgrzewkowy (inicjalizacja providera i generatora DRBG).
+Dla każdego algorytmu wygenerowano $N \in \{1, 10, 100, 1000\}$ kluczy RSA oraz
+$N \in \{1, 10, \dots, 10^6\}$ kluczy symetrycznych. Dla każdego klucza zmierzono czas jego wygenerowania,
+a następnie obliczono średnią, medianę i 95. percentyl. Zmierzono też łączny czas wygenerowania całej
+serii. Wygenerowane klucze są przechowywane w pamięci RAM do końca serii, co odpowiada bazie kluczy
+użytkowników. Przed seriami każdego algorytmu wygenerowano jeden klucz rozgrzewkowy do zainicjalizowania
+biblioteki.
 \begin{itemize}
   \item \textbf{RSA} -- \texttt{EVP\_PKEY\_generate()} z $e = 65537$ (domyślne w OpenSSL). Czas
         obejmuje utworzenie kontekstu i wyszukanie dwóch liczb pierwszych $p, q$.
-  \item \textbf{AES} -- klucz to 16 lub 32 bajty z kryptograficznego generatora
-        \texttt{RAND\_bytes()}.
-  \item \textbf{3DES} -- 24 bajty z \texttt{RAND\_bytes()}, ustawienie bitów nieparzystości
-        w każdym bajcie oraz sprawdzenie, że $K_1 \neq K_2 \neq K_3 \neq K_1$ (opcja 1).
+  \item \textbf{AES} -- klucz to 128 lub 256 bitów z kryptograficznego generatora \texttt{RAND\_bytes()}.
+  \item \textbf{3DES} -- 168 bitów plus bity parzystości, czyli 24 bajty z \texttt{RAND\_bytes()}, ustawienie
+        bitów nieparzystości w każdym bajcie oraz sprawdzenie, że $K_1 \neq K_2 \neq K_3 \neq K_1$ (option 1).
 \end{itemize}
 
 \subsection{Szyfrowanie i deszyfrowanie}
 Dane wejściowe to losowe bajty z \texttt{RAND\_bytes()} ,
-generowane na nowo dla każdego pomiaru. Rozmiary danych dla AES i 3DES: 128\,B, 512\,B, 2\,KB,
-8\,KB, 32\,KB, 1\,MB, 4\,MB i 16\,MB. Dla RSA-OAEP z SHA-256 pomiary wykonano
+generowane na nowo dla każdego pomiaru. Rozmiary danych dla AES i 3DES: 128\,B, 512\,B, 2\,KiB,
+8\,KiB, 32\,KiB, 1\,MiB, 4\,MiB i 16\,MiB. Dla RSA-OAEP z SHA-256 pomiary wykonano
 dla rozmiarów 1, 32, 64, 128, 190, 256 i 300\,B.
 
 Przed pomiarami każdego szyfru przez 100\,ms wykonywano operacje rozgrzewkowe, aby procesor
-podniósł taktowanie. Bez tego pierwsze pomiary AES-128-GCM były ok.~1.6--3 razy wolniejsze.
+podniósł taktowanie. Bez tego pierwsze pomiary AES-128-GCM były ok. 1.6--3 razy wolniejsze.
 Następnie dla każdego rozmiaru wykonano 32 pomiary. Pierwsze 2 pominięto, a z
-pozostałych 30 wyznaczono średnią, medianę i p95. Mierzono pełną operację: utworzenie
-kontekstu, inicjalizację kluczem i IV, przetworzenie danych, finalizację (dopełnienie lub
-znacznik GCM) i zwolnienie kontekstu. Losowanie IV odbywa się poza mierzonym fragmentem.
-Wszystkie dane znajdują się w pamięci RAM, bez zapisu na dysk. Po każdym pomiarze
-sprawdzono, że tekst odszyfrowany jest identyczny z jawnym (w GCM dodatkowo weryfikowany jest
-znacznik uwierzytelniający). Przepustowość obliczono jako
-$\text{rozmiar} / \text{mediana czasu}$ w MB/s (1\,MB $=$ $2^{20}$\,B).
+pozostałych 30 wyznaczono średnią, medianę i p95.
 
-Pomiar wykonano jednowątkowo, na nieobciążonym systemie. Cały przebieg trwał ok.~25 minut,
-z czego większość przypadła na generowanie kluczy RSA.
+W ramach pomiaru mierzono pełną operację tj. utworzenie
+kontekstu, inicjalizację kluczem i IV (Initialization Vector), przetworzenie danych, finalizację
+i zwolnienie kontekstu. Natomiast losowanie IV nie podlegało pomiarowi.
 
-\subsection{Implementacja}
-Kod programu znajduje się w katalogu \texttt{src/}. Każdy algorytm ma klasę klucza oraz
-klasę szyfru implementującą wspólny interfejs \texttt{Cipher} (tab.~\ref{tab:files}).
-
-\begin{table}[H]
-  \centering
-  \caption{Struktura programu pomiarowego.}
-  \label{tab:files}
-  \small
-  \begin{tabular}{>{\raggedright}p{5.2cm}p{9.3cm}}
-    \toprule
-    Plik                                                        & Zawartość                                                                                                                                \\
-    \midrule
-    \texttt{cipher.hpp}                                         & interfejs \texttt{Cipher}: \texttt{name()}, \texttt{iv\_size()}, \texttt{max\_plaintext\_size()}, \texttt{encrypt()}, \texttt{decrypt()} \\
-    \texttt{aes.hpp/.cpp}                                       & \texttt{AesKey} (128/256 bit), \texttt{AesGcm}                                                                                           \\
-    \texttt{tdes.hpp/.cpp}                                      & \texttt{TripleDesKey} (opcja 1, 168 bit), \texttt{TripleDesCbc}                                                                          \\
-    \texttt{rsa.hpp/.cpp}                                       & \texttt{RsaKeyPair} (2048/3072/4096 bit), \texttt{RsaOaep}                                                                               \\
-    \texttt{keygen\_benchmark.hpp/.cpp}                         & część 1: serie generowania kluczy                                                                                                        \\
-    \texttt{cipher\_benchmark.hpp/.cpp}                         & część 2: pomiary szyfrowania i deszyfrowania                                                                                             \\
-    \texttt{stats}, \texttt{timer}, \texttt{openssl\_utils}     & statystyki, pomiar czasu, obsługa błędów i RAII dla OpenSSL                                                                              \\
-    \texttt{results\_json}, \texttt{options}, \texttt{main.cpp} & zapis JSON, opcje wiersza poleceń, punkt wejścia                                                                                         \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-Przykładowo generowanie klucza 3DES (opcja 1) w klasie \texttt{TripleDesKey}:
-\begin{lstlisting}
-TripleDesKey TripleDesKey::generate() {
-  Bytes k;
-  do {
-    k = random_bytes(kSize);  // 24 bajty z DRBG
-    set_odd_parity(k);
-  } while (same_subkey(k, 0, 1) || same_subkey(k, 1, 2) ||
-           same_subkey(k, 0, 2));
-  return TripleDesKey(std::move(k));
-}
-\end{lstlisting}
-Kompilacja: \texttt{./build.sh} (\texttt{g++ -std=c++17 -O2 src/*.cpp -lcrypto}). Uruchomienie:
-\texttt{./bench --out results.json}, a następnie \texttt{python plots.py}.
+Wszystkie dane podczas pomiarów znajdowały się w pamięci RAM, bez zapisu na dysk. Po każdym pomiarze
+sprawdzono, czy tekst odszyfrowany jest identyczny z wejściowym. Przepustowość została obliczona jako
+$\text{rozmiar} / \text{mediana czasu}$ w MiB/s.
 
 \section{Wyniki}
 \subsection{Czas generowania kluczy}
-Łączny czas generowania serii w zależności od liczby kluczy przedstawia rys.~\ref{fig:kg_total},
-czas pojedynczego klucza w ramach każdego szyfru -- rys.~\ref{fig:kg_family}, a porównanie
-zbiorcze -- rys.~\ref{fig:kg_all}. Pełne wyniki zawiera tab.~\ref{tab:keygen}.
-
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.85\textwidth]{images/keygen_total.png}
-  \caption{Łączny czas generowania serii kluczy vs liczba kluczy (skala log--log).}
+  \caption{Łączny czas generowania serii kluczy w zależności od liczby kluczy.}
   \label{fig:kg_total}
 \end{figure}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{images/keygen_per_key_family.png}
-  \caption{Czas generowania pojedynczego klucza (średnia, mediana, p95) w ramach szyfru.}
+  \caption{Średni czas, mediana oraz 95. percentyl czasu generowania pojedynczego klucza.}
   \label{fig:kg_family}
 \end{figure}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.85\textwidth]{images/keygen_per_key_all.png}
-  \caption{Mediana czasu generowania pojedynczego klucza -- wszystkie szyfry.}
+  \caption{Mediana czasu generowania pojedynczego klucza dla wszystkich szyfrów.}
   \label{fig:kg_all}
 \end{figure}
 
@@ -226,22 +179,17 @@ zbiorcze -- rys.~\ref{fig:kg_all}. Pełne wyniki zawiera tab.~\ref{tab:keygen}.
 }
 
 \subsection{Czas szyfrowania i deszyfrowania}
-Rysunek~\ref{fig:ct_family} przedstawia czasy operacji w ramach każdego szyfru,
-a rys.~\ref{fig:ct_all} -- zbiorcze porównanie wszystkich algorytmów. Linia ciągła
-oznacza szyfrowanie, przerywana -- deszyfrowanie; na wykresach przedstawiono medianę czasu.
-Szczegółowe wartości (w tym średnia i p95) zawiera tab.~\ref{tab:cipher}.
-
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{images/cipher_time_family.png}
-  \caption{Czas szyfrowania i deszyfrowania vs rozmiar danych w ramach szyfru.}
+  \caption{Czas szyfrowania i deszyfrowania w zależności od rozmiaru danych.}
   \label{fig:ct_family}
 \end{figure}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.9\textwidth]{images/cipher_time_all.png}
-  \caption{Czas szyfrowania i deszyfrowania vs rozmiar danych -- wszystkie szyfry.}
+  \caption{Czas szyfrowania i deszyfrowania w zależności od rozmiaru danych dla wszystkich szyfrów.}
   \label{fig:ct_all}
 \end{figure}
 
@@ -249,197 +197,152 @@ Szczegółowe wartości (w tym średnia i p95) zawiera tab.~\ref{tab:cipher}.
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{images/throughput.png}
-  \caption{Przepustowość (MB/s, z mediany czasu) vs rozmiar danych.}
+  \caption{Przepustowość MiB/s w zależności od rozmiaru danych.}
   \label{fig:thr}
 \end{figure}
 
 \input{tables/cipher.tex}
 
-\section{Dyskusja wyników}
-\subsection{Generowanie kluczy}
-\begin{itemize}
-  \item \textbf{Różnica rzędów wielkości.} Klucz AES lub 3DES powstaje w ok.~0.4\,$\mu$s (mediana),
-        bo jest to jedynie pobranie 16--32 losowych bajtów z DRBG. Klucz RSA-2048 wymaga
-        ok.~100\,ms, RSA-3072 ok.~330\,ms, a RSA-4096 ok.~730\,ms (mediany dla $N=1000$).
-        Generowanie klucza RSA-2048 jest więc ok.~$2.5\cdot 10^{5}$ razy wolniejsze niż klucza
-        symetrycznego. Milion kluczy AES (0.47\,s) powstaje szybciej niż jeden klucz RSA-4096.
-  \item \textbf{Skalowanie z liczbą użytkowników.} Łączny czas serii rośnie liniowo z $N$
-        (proste o nachyleniu 1 na rys.~\ref{fig:kg_total}). Czas pojedynczego klucza nie zależy od
-        liczby wygenerowanych wcześniej kluczy. Dla 1000 użytkowników generowanie kluczy zajęło
-        116\,s (RSA-2048), 366\,s (RSA-3072) i 843\,s (RSA-4096), a dla AES/3DES ok.~0.45\,ms.
-  \item \textbf{Wpływ długości klucza RSA.} Przejście z 2048 do 3072 bitów wydłuża średni czas
-        ok.~3.2 razy, a do 4096 bitów -- ok.~7.3 razy. Wynika to z szybko rosnącego kosztu testów
-        pierwszości (Millera--Rabina) oraz z malejącej gęstości liczb pierwszych, przez co trzeba
-        sprawdzić więcej kandydatów. Dla AES długość klucza (128 vs 256) praktycznie nie ma wpływu,
-        a 3DES jest minimalnie wolniejszy (ustawianie parzystości i sprawdzanie podkluczy).
-  \item \textbf{Rozrzut.} Generowanie klucza RSA jest procesem losowym: liczba kandydatów do
-        przetestowania ma rozkład geometryczny. Dlatego p95 jest ok.~2.3 razy większy od
-        mediany, a średnia leży powyżej mediany (rozkład prawoskośny). Pojedyncze klucze RSA-4096
-        powstawały nawet kilka sekund. Dla kluczy symetrycznych rozrzut jest pomijalny. Odchylenia
-        p95 przy $N=10$ (kilka $\mu$s) to pojedyncze zdarzenia systemowe (przerwania, alokacja
-        pamięci), które przy tak małej próbie decydują o wartości p95.
-\end{itemize}
+\subsection{Wnioski}
+\subsubsection{Generowanie kluczy}
+\begin{enumerate}
+  \item \textbf{Różnica rzędów wielkości} - Klucze AES i 3DES powstają w około 0.4\,$\mu$s,
+        ponieważ polegają jedynie na pobraniu losowych bajtów z DRBG. Natomiast dla RSA czasy wynoszą
+        odpowiednio $\sim$ 100\,ms, $\sim$ 330\,ms, i $\sim$ 730\,ms dla RSA-2048, RSA-3072 i RSA-4096.
+        Generowanie klucza RSA-2048 jest więc $2.5\cdot 10^{5}$ razy wolniejsze niż dla klucza
+        symetrycznego.
+  \item \textbf{Skalowanie z liczbą użytkowników} - Łączny czas wygenerowania serii kluczy rośnie
+        liniowo do ilości kluczy. Czas pojedynczego klucza nie zależy od liczby wygenerowanych wcześniej
+        kluczy. Dla 1000 użytkowników generowanie kluczy zajęło 116\,s (RSA-2048), 366\,s (RSA-3072) i
+        843\,s (RSA-4096), a dla AES/3DES około 0.45\,ms.
+  \item \textbf{Wpływ długości klucza} - Przejście z 2048 do 3072 bitów wydłuża średni czas
+        3.2 razy, a do 4096 bitów 7.3 razy. Wynika to z szybko rosnącego kosztu testu Millera-Rabina.
+        Dla AES długość klucza praktycznie nie wpływa na otrzymane wyniki.
+  \item \textbf{Losowość otrzymanych wyników} - Generowanie klucza RSA jest procesem losowym, dlatego p95
+        jest 2.3 razy większy od mediany. Dla kluczy symetrycznych rozrzut jest pomijalny.
+        Odchylenia p95 przy $N=10$ są rzędu kilku $\mu$s.
+\end{enumerate}
 
-\subsection{Szyfrowanie i deszyfrowanie}
-\begin{itemize}
-  \item \textbf{AES-GCM} osiąga przepustowość 12.5--16.5\,GB/s dla danych $\geq$\,32\,KB.
-        Wynika to ze sprzętowej akceleracji (AES-NI/VAES do szyfrowania blokowego oraz
-        VPCLMULQDQ do mnożenia w GF($2^{128}$) w GHASH). Dla małych wiadomości (128\,B) dominuje
-        stały narzut: tworzenie kontekstu, rozwinięcie klucza i obliczenie $H = E_K(0)$. Operacja
-        trwa wtedy ok.~0.3\,$\mu$s (ok.~400\,MB/s). Maksimum przepustowości przypada na 1\,MB, gdy
-        dane mieszczą się w pamięci podręcznej L2/L3. Dla 4--16\,MB przepustowość nieco spada, bo
-        ograniczeniem staje się przepustowość pamięci.
-  \item \textbf{AES-128 vs AES-256.} AES-256 wykonuje 14 rund zamiast 10, co teoretycznie
-        daje 1.4 razy dłuższy czas. Zmierzona różnica wynosi tylko 10--20\% (np. 1.13\,ms vs
-        1.27\,ms dla 16\,MB), ponieważ część kosztu (GHASH, dostęp do pamięci) nie zależy od
-        liczby rund.
-  \item \textbf{3DES-CBC} osiąga stałą przepustowość ok.~41--43\,MB/s niezależnie od rozmiaru
-        danych. Jest ok.~350 razy wolniejszy od AES-GCM dla dużych danych i ok.~11 razy dla 128\,B.
-        Przyczyny to brak wsparcia sprzętowego, 48 rund DES (3$\times$16) na blok, mały 64-bitowy
-        blok oraz sekwencyjny charakter szyfrowania CBC. Deszyfrowanie CBC jest nieco szybsze, bo
-        bloki można przetwarzać równolegle. Uwaga: NIST SP 800-67 Rev.~2 ogranicza liczbę bloków
-        szyfrowanych jednym kluczem TDEA do $2^{20}$ (8\,MB) ze względu na atak Sweet32. Test
-        16\,MB przekracza więc dopuszczalny limit dla jednego klucza.
-  \item \textbf{RSA-OAEP.} Czas nie zależy od rozmiaru wiadomości (1--300\,B), bo zawsze
-        wykonywane jest jedno potęgowanie modularne na liczbie o długości modułu. Szyfrowanie
-        (klucz publiczny, $e=65537$, 17 mnożeń) trwa 15 / 28 / 51\,$\mu$s, a deszyfrowanie (klucz
-        prywatny, wykładnik pełnej długości, CRT) 180 / 525 / 1135\,$\mu$s dla 2048 / 3072 /
-        4096 bitów. Deszyfrowanie jest więc 12--22 razy wolniejsze od szyfrowania. Koszt
-        deszyfrowania rośnie w przybliżeniu sześciennie z długością modułu (2.9$\times$ i
-        6.3$\times$ względem RSA-2048), a koszt szyfrowania w przybliżeniu kwadratowo (1.9$\times$
-        i 3.5$\times$). Przepustowość RSA wynosi zaledwie 0.1--13\,MB/s, przy czym wiadomość
-        nie może przekroczyć 190--446\,B.
-  \item \textbf{Porównanie zbiorcze dla 128\,B:} AES-GCM 0.31\,$\mu$s, 3DES-CBC 3.46\,$\mu$s,
-        RSA-2048 14.6\,$\mu$s (szyfrowanie) i 180\,$\mu$s (deszyfrowanie). Nawet dla małych
-        wiadomości AES jest szybszy od RSA o 2--3 rzędy wielkości.
-  \item \textbf{Stabilność pomiarów.} Dla AES i 3DES stosunek p95/mediana wynosi zwykle
-        1.0--1.1. Większe wartości (do 1.8) pojawiają się dla 1--16\,MB, gdzie na wynik wpływa
-        pamięć podręczna i migracja wątku między rdzeniami Zen 5 i Zen 5c. Pomiary wykonano w
-        WSL2, czyli w maszynie wirtualnej, co dodatkowo zwiększa rozrzut.
-\end{itemize}
+\subsubsection{Przepustowość}
+\begin{enumerate}
+  \item \textbf{AES-GCM} - Osiąga przepustowość od 12.3 do 16.1\,GiB/s dla danych powyżej 32\,KiB, na co może
+        wpływać akceleracja sprzętowa AES-NI/VAES do szyfrowania blokowego. Dla małych wiadomości
+        dominuje stały narzut związany z tworzeniem kontekstu, czy rozwinięciem klucza. Przepustowość
+        osiąga wtedy około 395\,MiB/s. Maksimum przepustowości przypada na 1\,MiB, gdy
+        dane mieszczą się w pamięci cache L2/L3. Dla danych o wielkości od 4 do 16\,MiB przepustowość
+        nieznacznie spada, ponieważ ograniczeniem staje się przepustowość pamięci.
+  \item \textbf{3DES-CBC} - osiąga stałą przepustowość na poziomie 42\,MiB/s niezależnie od rozmiaru
+        danych. Jest 350 razy wolniejszy od AES-GCM dla dużych danych i 11 razy dla małych.
+        Przyczyną może być brak wsparcia sprzętowego.
+  \item \textbf{RSA-OAEP} - Czas nie zależy od rozmiaru wiadomości. Szyfrowanie trwa 15 / 28 / 51\,$\mu$s,
+        a deszyfrowanie 180 / 525 / 1135\,$\mu$s dla kolejno 2048, 3072 i 4096 bitów. Deszyfrowanie jest
+        więc od kilkunastu do kilkudziesięciu razy wolniejsze od szyfrowania. Przepustowość RSA wynosi
+        zaledwie od 0.0008 do 12.4\,MiB/s, zależnie od długości klucza, rozmiaru wiadomości i operacji.
+\end{enumerate}
 
-\subsection{Wady i zalety w różnych kontekstach}
-\begin{itemize}
-  \item \textbf{Małe wiadomości.} AES-GCM jest najszybszy i zapewnia poufność oraz
+\subsubsection{Wady i zalety szyfrów w różnych kontekstach}
+\begin{enumerate}
+  \item \textbf{Małe wiadomości} - AES-GCM jest najszybszy i zapewnia poufność oraz
         integralność, ale wymaga wcześniej uzgodnionego klucza. RSA pozwala zaszyfrować wiadomość
-        dla odbiorcy bez wspólnego sekretu, ale jest wolny, ograniczony do $k-66$ bajtów, a
-        szyfrogram jest zawsze długości modułu (256--512\,B), co oznacza duży narzut transmisji.
-        3DES ma 64-bitowy blok i dopełnienie (do +8\,B), nie zapewnia integralności i jest
+        dla odbiorcy bez wspólnego sekretu, ale jest wolny. Dodatkowo ograniczony do kilkuset bajtów
+        oznacza duży narzut na transmisję danych. 3DES ma 64-bitowy blok, nie zapewnia integralności i jest
         wycofany.
-  \item \textbf{Duże pliki.} Jedynym praktycznym wyborem jest AES-GCM: 16\,MB szyfruje się
-        w ok.~1\,ms, a 3DES potrzebuje ok.~0.39\,s. RSA nie nadaje się do szyfrowania danych
-        masowych. Przy GCM trzeba pamiętać o unikalności IV dla danego klucza i limicie
-        ok.~64\,GB na jedno wywołanie. 3DES jest dodatkowo ograniczony do 8\,MB na klucz.
-  \item \textbf{Wymiana kluczy.} RSA-OAEP sprawdza się w transporcie klucza sesyjnego
-        (szyfrowanie hybrydowe: RSA szyfruje 16--32-bajtowy klucz AES, a AES szyfruje dane).
-        Koszt jednej wymiany (ok.~0.2--1.1\,ms po stronie odbiorcy) jest pomijalny przy
-        jednorazowym zestawieniu sesji. Wadą jest kosztowne generowanie par kluczy RSA i brak
-        utajnienia przekazywania (PFS), dlatego współczesne protokoły (TLS 1.3) wolą (EC)DHE.
-        AES i 3DES same nie umożliwiają wymiany kluczy.
-  \item \textbf{Podpisy cyfrowe.} Spośród badanych algorytmów tylko RSA umożliwia podpis
-        cyfrowy (RSA-PSS). Złożenie podpisu wymaga operacji kluczem prywatnym, więc kosztuje tyle
-        co deszyfrowanie (0.18--1.1\,ms), a weryfikacja tyle co szyfrowanie (14--51\,$\mu$s). RSA
-        dobrze sprawdza się więc tam, gdzie podpisy weryfikuje się wielokrotnie częściej, niż się
-        je składa (certyfikaty, aktualizacje oprogramowania). AES-GCM zapewnia jedynie
-        uwierzytelnienie symetryczne (tag), bez niezaprzeczalności.
-  \item \textbf{Wielu użytkowników.} Dla kluczy symetrycznych koszt generowania jest
-        pomijalny nawet przy milionach użytkowników, ale wymaga bezpiecznej dystrybucji
-        ($\binom{n}{2}$ kluczy przy komunikacji każdy z każdym). Klucze RSA rozwiązują problem
-        dystrybucji (jedna para na użytkownika), ale ich wygenerowanie dla 1000 użytkowników
-        zajmuje 2--14 minut na jednym rdzeniu. Generowanie warto więc zrównoleglić, wykonywać
-        na urządzeniu użytkownika albo zastąpić kryptografią krzywych eliptycznych.
-\end{itemize}
+  \item \textbf{Duże pliki} - Jedynym praktycznym wyborem jest AES-GCM: 16\,MiB szyfruje się
+        w około 1\,ms, a 3DES potrzebuje mniej więcej 0.39\,s. Natomiast RSA nie nadaje się do szyfrowania
+        danych masowych. Przy GCM trzeba pamiętać o unikalności IV dla danego klucza i limicie
+        ok. 64\,GiB na jedno wywołanie. 3DES jest dodatkowo ograniczony do 8\,MiB na klucz.
+  \item \textbf{Wymiana kluczy} - Jedyną opcją jest RSA-OAEP i sprawdza się w transporcie klucza sesyjnego.
+        AES i 3DES same nie umożliwiają wymiany kluczy z powodu symetrycznej natury klucza.
+  \item \textbf{Podpisy cyfrowe} - Spośród badanych algorytmów tylko RSA umożliwia podpis
+        cyfrowy. Złożenie podpisu wymaga operacji kluczem prywatnym, więc kosztuje tyle
+        co deszyfrowanie, a weryfikacja tyle co szyfrowanie. RSA dobrze sprawdza się więc tam, gdzie
+        podpisy weryfikuje się wielokrotnie częściej, niż się je składa, ponieważ szyfrowanie jest o wiele
+        szybsze. AES-GCM zapewnia jedynie uwierzytelnienie symetryczne, bez niezaprzeczalności.
+  \item \textbf{Wielu użytkowników} - Dla kluczy symetrycznych koszt generowania jest
+        pomijalny nawet przy milionach użytkowników, ale wymaga bezpiecznej dystrybucji.
+        Klucze RSA rozwiązują problem dystrybucji, ale ich wygenerowanie dla 1000 użytkowników
+        zajmuje od 2 do 14 minut na jednym rdzeniu. Generowanie warto więc zrównoleglić.
+\end{enumerate}
 
 \section{Rekomendacje}
-Tabela~\ref{tab:rec} zestawia rekomendacje wynikające z pomiarów z wytycznymi:
-NIST (FIPS~197, SP~800-38D, SP~800-57 Pt.~1 Rev.~5, SP~800-131A Rev.~2, SP~800-67 Rev.~2,
-SP~800-56B Rev.~2, FIPS~186-5, IR~8547), ENISA (\emph{Algorithms, key size and parameters
-  report} 2014 oraz \emph{Agreed Cryptographic Mechanisms} ECCG v2, opracowane w ramach
-schematu EUCC wspieranego przez ENISA) i ISO/IEC (18033-2, 18033-3, 19772, 10116, 14888-2,
-11770-3).
+Tabela \ref{tab:rec} zestawia rekomendacje wynikające z pomiarów oraz w odniesieniu z wytycznymi:
+NIST, ENISA i ISO/IEC.
 
-  {\footnotesize
-    \setlength{\tabcolsep}{4pt}
-    \begin{longtable}{>{\raggedright}p{2.3cm}>{\raggedright}p{3.7cm}>{\raggedright}p{5.0cm}>{\raggedright\arraybackslash}p{3.6cm}}
-      \caption{Rekomendacje: Twoja rekomendacja $\leftrightarrow$ Wytyczne NIST/ENISA/ISO $\leftrightarrow$ Zgodność + komentarz.}\label{tab:rec}                                                                                                        \\
-      \toprule
-      Scenariusz                                                                                                                                                                & Moja rekomendacja & Wytyczne NIST / ENISA / ISO & Zgodność + komentarz \\
-      \midrule\endfirsthead
-      \toprule
-      Scenariusz                                                                                                                                                                & Moja rekomendacja & Wytyczne NIST / ENISA / ISO & Zgodność + komentarz \\
-      \midrule\endhead
-      Szyfrowanie dużych plików i danych w spoczynku                                                                                                                            &
-      AES-256-GCM (lub AES-128-GCM); unikalny IV na klucz; dzielenie na fragmenty                                                                                               &
-      NIST: FIPS 197 + SP 800-38D (GCM zatwierdzony). ENISA/ACM: AES-GCM zalecany. ISO/IEC 18033-3 (AES), 19772 (GCM)                                                           &
-      \textbf{Tak.} Ok.~14\,GB/s; 3DES 350$\times$ wolniejszy, RSA nieprzydatny                                                                                                                                                                          \\
-      \midrule
-      Szyfrowanie kanału (TLS, VPN), duża liczba pakietów                                                                                                                       &
-      AES-128-GCM lub AES-256-GCM                                                                                                                                               &
-      NIST SP 800-52 Rev.~2: zestawy TLS z AES-GCM. ENISA/ACM: AES-GCM zalecany. ISO/IEC 19772                                                                                  &
-      \textbf{Tak.} Narzut ok.~0.3\,$\mu$s na pakiet 128\,B, pomijalny                                                                                                                                                                                   \\
-      \midrule
-      Małe wiadomości (rekordy, IoT), wspólny klucz                                                                                                                             &
-      AES-GCM (128 bit wystarcza do 2030+)                                                                                                                                      &
-      NIST SP 800-57: AES-128 = 128 bit, bez ograniczeń czasowych. ENISA: AES-128 akceptowalny długoterminowo. ISO/IEC 18033-3                                                  &
-      \textbf{Tak.} RSA-OAEP 50--3500$\times$ wolniejszy i generuje szyfrogram 256--512\,B                                                                                                                                                               \\
-      \midrule
-      Wymiana / transport klucza sesyjnego                                                                                                                                      &
-      RSA-3072-OAEP (SHA-256) w schemacie hybrydowym z AES; w nowych protokołach raczej (EC)DHE                                                                                 &
-      NIST SP 800-56B Rev.~2: RSA-OAEP (KTS-OAEP), moduł $\geq$2048. ENISA/ACM: moduł $\geq$3000 bit. ISO/IEC 18033-2 (RSA-OAEP), 11770-3                                       &
-      \textbf{Tak} (ostrzej niż minimum NIST, zgodnie z ENISA). Koszt ok.~0.5\,ms na wymianę                                                                                                                                                             \\
-      \midrule
-      Podpisy cyfrowe                                                                                                                                                           &
-      RSA-3072 z PSS (SHA-256); RSA-2048 tylko w systemach eksploatowanych do 2030 r.                                                                                           &
-      NIST FIPS 186-5: RSA $\geq$2048, PSS lub PKCS\#1 v1.5. SP 800-57: 2048 bit do 2030 r. ENISA: $\geq$3000 bit. ISO/IEC 14888-2                                              &
-      \textbf{Tak.} Weryfikacja tania (14--51\,$\mu$s), podpis droższy (0.2--1.1\,ms)                                                                                                                                                                    \\
-      \midrule
-      Ochrona długoterminowa (dane poufne po 2030 r.)                                                                                                                           &
-      AES-256-GCM; RSA $\geq$3072 i plan migracji do PQC (ML-KEM, ML-DSA)                                                                                                       &
-      NIST SP 800-57: po 2030 r. min. 128 bit. NIST IR 8547: RSA wycofywane po 2030, zakazane po 2035 r. ENISA: AES-256 zalecany ze względu na zagrożenie kwantowe              &
-      \textbf{Tak.} AES-256 tylko 10--20\% wolniejszy od AES-128                                                                                                                                                                                         \\
-      \midrule
-      Generowanie kluczy dla wielu użytkowników                                                                                                                                 &
-      Klucze symetryczne bezpośrednio z DRBG; pary RSA generowane równolegle lub na urządzeniu użytkownika, ewentualnie ECC                                                     &
-      NIST SP 800-133 Rev.~2 (klucze z zatwierdzonego RBG), SP 800-90A (DRBG). FIPS 186-5 (generowanie $p,q$). ISO/IEC 18031                                                    &
-      \textbf{Tak.} $10^6$ kluczy AES w 0.47\,s; 1000 kluczy RSA-4096 w 843\,s                                                                                                                                                                           \\
-      \midrule
-      3DES w nowych systemach                                                                                                                                                   &
-      Nie stosować; zastąpić AES-GCM                                                                                                                                            &
-      NIST SP 800-131A Rev.~2: szyfrowanie TDEA niedozwolone od 1.01.2024 r. ENISA: tylko legacy. ISO/IEC 18033-3 nadal zawiera TDEA, ale bez rekomendacji do nowych zastosowań &
-      \textbf{Tak} (NIST, ENISA); \textbf{częściowo} (ISO nie zakazuje). Blok 64 bit (Sweet32), 40\,MB/s                                                                                                                                                 \\
-      \midrule
-      3DES w systemach dziedziczonych                                                                                                                                           &
-      Wyłącznie deszyfrowanie archiwów i migracja danych do AES                                                                                                                 &
-      NIST SP 800-131A Rev.~2: deszyfrowanie TDEA dopuszczone jako \emph{legacy use}. SP 800-67 Rev.~2: maks. $2^{20}$ bloków na klucz                                          &
-      \textbf{Tak.} Brak integralności w CBC; ryzyko ataków padding oracle                                                                                                                                                                               \\
-      \midrule
-      RSA do szyfrowania danych masowych                                                                                                                                        &
-      Nie stosować (tylko transport klucza)                                                                                                                                     &
-      NIST SP 800-56B i ISO/IEC 18033-2: RSA wyłącznie do transportu kluczy lub krótkich danych. ENISA: szyfrowanie hybrydowe                                                   &
-      \textbf{Tak.} Limit 190--446\,B na blok, przepustowość $<$13\,MB/s (deszyfrowanie $\leq$1\,MB/s)                                                                                                                                                   \\
-      \bottomrule
-    \end{longtable}
-  }
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright}p{2.3cm}>{\raggedright}p{3.7cm}>{\raggedright}p{5.0cm}>{\raggedright\arraybackslash}p{3.6cm}}
+  \caption{Rekomendacje i wytyczne NIST/ENISA/ISO, a zgodność.}\label{tab:rec}                                                                                                                                                     \\
+  \toprule
+  Scenariusz                                                                                                                                                   & Rekomendacja & Wytyczne NIST / ENISA / ISO & Zgodność i komentarz \\
+  \midrule\endfirsthead
+  \toprule
+  Scenariusz                                                                                                                                                   & Rekomendacja & Wytyczne NIST / ENISA / ISO & Zgodność i komentarz \\
+  \midrule\endhead
+  Szyfrowanie dużych plików i danych w spoczynku                                                                                                               &
+  AES-256-GCM lub AES-128-GCM                                                                                                                                  &
+  NIST: FIPS 197 + SP 800-38D (GCM zatwierdzony). ENISA/ACM: AES-GCM zalecany. ISO/IEC 18033-3 (AES), 19772 (GCM)                                              &
+  \textbf{Tak} - Ok. 13.8\,GiB/s; 3DES 350$\times$ wolniejszy, RSA nieprzydatny                                                                                                                                                    \\
+  \midrule
+  Szyfrowanie kanału (TLS, VPN), duża liczba pakietów                                                                                                          &
+  AES-128-GCM lub AES-256-GCM                                                                                                                                  &
+  NIST SP 800-52 Rev. 2: zestawy TLS z AES-GCM. ENISA/ACM: AES-GCM zalecany. ISO/IEC 19772                                                                     &
+  \textbf{Tak} - Narzut ok. 0.3\,$\mu$s na pakiet 128\,B, pomijalny                                                                                                                                                                \\
+  \midrule
+  Małe wiadomości (rekordy, IoT), wspólny klucz                                                                                                                &
+  AES-128-GCM                                                                                                                                                  &
+  NIST SP 800-57: AES-128, bez ograniczeń czasowych. ENISA: AES-128 akceptowalny długoterminowo. ISO/IEC 18033-3                                               &
+  \textbf{Tak} - RSA-OAEP 50--3500$\times$ wolniejszy                                                                                                                                                                              \\
+  \midrule
+  Wymiana / transport klucza sesyjnego                                                                                                                         &
+  RSA-3072-OAEP (SHA-256)                                                                                                                                      &
+  NIST SP 800-56B Rev. 2: RSA-OAEP (KTS-OAEP), moduł $\geq$2048. ENISA/ACM: moduł $\geq$3000 bit. ISO/IEC 18033-2 (RSA-OAEP), 11770-3                          &
+  \textbf{Tak} - Koszt ok. 0.5\,ms na wymianę                                                                                                                                                                                      \\
+  \midrule
+  Podpisy cyfrowe                                                                                                                                              &
+  RSA-3072 z PSS (SHA-256); RSA-2048 tylko do 2030 r.                                                                                                          &
+  NIST FIPS 186-5: RSA $\geq$2048, PSS lub PKCS\#1 v1.5. SP 800-57: 2048 bit do 2030 r. ENISA: $\geq$3000 bit. ISO/IEC 14888-2                                 &
+  \textbf{Tak} - Tania weryfikacja (kilkanaście $\mu$s), drogi podpis (od 0.2 do 1.1\,ms)                                                                                                                                          \\
+  \midrule
+  Ochrona długoterminowa                                                                                                                                       &
+  AES-256-GCM; RSA $\geq$3072                                                                                                                                  &
+  NIST SP 800-57: po 2030 r. min. 128 bit. NIST IR 8547: RSA wycofywane po 2030, zakazane po 2035 r. ENISA: AES-256 zalecany ze względu na zagrożenie kwantowe &
+  \textbf{Tak} - AES-256 tylko tylko kilkanaście \% wolniejszy od AES-128                                                                                                                                                          \\
+  \midrule
+  Generowanie kluczy dla wielu użytkowników                                                                                                                    &
+  Klucze symetryczne bezpośrednio z DRBG; pary RSA generowane równolegle lub na urządzeniu użytkownika                                                         &
+  NIST SP 800-133 Rev. 2 (klucze z zatwierdzonego RBG), SP 800-90A (DRBG). FIPS 186-5 (generowanie $p,q$). ISO/IEC 18031                                       &
+  \textbf{Tak} - $10^6$ kluczy AES w 0.47\,s, gdzie 1000 kluczy RSA-4096 to aż 843\,s                                                                                                                                              \\
+  \midrule
+  Szyfrowanie nowych danych / odszyfrowanie archiwów                                                                                                           &
+  Nie używać 3DES do nowych danych i migrować do AES-GCM                                                                                                       &
+  NIST SP 800-131A Rev. 2: szyfrowanie 3-key TDEA niedozwolone od 2024 r.; deszyfrowanie dopuszczalne dla zastosowań legacy                                    &
+  \textbf{Nie} - 3DES jest wycofany. Używać wyłącznie do odszyfrowania i migracji starszych danych                                                                                                                                 \\
+  \bottomrule
+\end{longtable}
+}
 
 \section{Wnioski}
-\begin{itemize}
-  \item Generowanie kluczy symetrycznych (AES, 3DES) jest praktycznie darmowe
-        (ok.~0.4\,$\mu$s na klucz). Generowanie kluczy RSA kosztuje od ok.~0.1\,s (2048 bit) do
-        ok.~0.9\,s (4096 bit) na klucz, ma duży rozrzut i rośnie wielomianowo z długością
-        klucza. Łączny czas rośnie liniowo z liczbą użytkowników.
-  \item AES-GCM jest najszybszym z badanych szyfrów (do ok.~16.5\,GB/s dzięki akceleracji
-        sprzętowej). Zapewnia jednocześnie poufność i integralność. Zwiększenie klucza z 128 do 256
-        bitów kosztuje tylko 10--20\% wydajności.
-  \item 3DES jest ok.~350 razy wolniejszy od AES, ma mały blok, nie zapewnia integralności
-        i według NIST nie może być już używany do szyfrowania. Nadaje się wyłącznie do
-        deszyfrowania danych dziedziczonych.
-  \item RSA nie służy do szyfrowania danych. Jego rola to transport kluczy i podpisy
-        cyfrowe, gdzie czas rzędu 0.01--1\,ms na operację jest akceptowalny. Zgodnie z NIST i
-        ENISA w nowych systemach należy stosować moduł $\geq$3072 bitów i planować migrację do
-        algorytmów postkwantowych.
-  \item Optymalnym rozwiązaniem jest szyfrowanie hybrydowe: RSA lub (EC)DH do uzgodnienia
-        klucza, AES-GCM do szyfrowania danych. Wyniki pomiarów są zgodne z wytycznymi
-        NIST, ENISA i ISO.
-\end{itemize}
+\subsection{Klucze symetryczne}
+Generowanie kluczy symetrycznych (AES, 3DES) jest obarczone niewielkim narzutem czasowym (około 0.4\,$\mu$s
+na klucz). AES-GCM jest najszybszym z badanych szyfrów (do 16.1\,GiB/s dzięki akceleracji sprzętowej).
+Zapewnia jednocześnie poufność i integralność. Zwiększenie klucza z 128 do 256 bitów niewiele wpływa na
+wydajność. 3DES jest 350 razy wolniejszy od AES, ma mały blok, nie zapewnia integralności i według NIST
+nie może być już używany do szyfrowania. Nadaje się wyłącznie do deszyfrowania starych danych.
+
+\subsection{Klucze asymetryczne}
+Generowanie kluczy RSA jest kosztowne i rośnie wielomianowo z długością klucza. RSA nie powinien służyć do
+szyfrowania danych, a jego rola powinna ograniczać się do transportu kluczy i do podpisów cyfrowych. Zgodnie z
+NIST i ENISA w nowych systemach należy stosować moduł $\geq$3072 bitów i planować migrację do algorytmów
+postkwantowych.\\
+
+Dla każdego z kluczy czas generowania rośnie liniowo wraz z liczbą użytkowników, a optymalnym rozwiązaniem
+jest szyfrowanie hybrydowe: RSA do uzgodnienia klucza symetrycznego, a AES-GCM do szyfrowania danych.
+
+\section{Podsumowanie}
+W ramach laboratorium udało się skutecznie porównać czasy generowania kluczy symetrycznych i asymetrycznych
+dla różnych długości klucza w symulacjach dla rosnącej liczby użytkowników oraz dla zwiększającej się
+długości wiadomości wymagającej szyfrowania. Następnie otrzymane dane zostały omówione pod kątem
+czasów generowania i przepustowości dla różnych przypadków użycia. Na podstawie danych została również
+stworzona tabela rekomendacji użycia w różnych scenariuszach.
 
 \end{document}
