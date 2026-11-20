@@ -1,0 +1,3 @@
+[submodule "lab3/third_party/ascon"]
+	path = lab3/third_party/ascon
+	url = https://github.com/ascon/ascon-c.git
