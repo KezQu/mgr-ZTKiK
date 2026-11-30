@@ -11,6 +11,7 @@
 \usepackage{booktabs}
 \usepackage{longtable}
 \usepackage{array}
+\usepackage{makecell}
 \usepackage{xcolor}
 \usepackage{listings}
 \lstset{
@@ -55,5 +56,216 @@
 \tableofcontents
 \newpage
 \pagenumbering{arabic}
+
+\section{Cel laboratorium}
+Celem laboratorium jest praktyczne porównanie trzech funkcji skrótu o długości wyjścia 256 bitów:
+\begin{itemize}
+  \item \textbf{SHA-256},
+  \item \textbf{SHA3-256},
+  \item \textbf{Ascon-Hash256}.
+\end{itemize}
+Funkcje skrótu zostały przeanalizowane używając poniższych testów statystycznych:
+\begin{enumerate}
+  \item test odległości Hamminga,
+  \item test predykcji bitów,
+  \item test serii,
+\end{enumerate}
+Zbadana została także wydajność obliczania skrótu. Na tej podstawie oceniono ich efektywność i bezpieczeństwo.
+
+\section{Środowisko testowe}
+Program został napisany w języku C++17. SHA-256 i SHA3-256 pochodzą z biblioteki OpenSSL, a Ascon-Hash256 z
+oficjalnego repozytorium, dołączonego jako submoduł git. Wyniki są zapisywane do pliku JSON, z którego
+skrypt w języku Python generuje wykresy.
+
+\section{Opis zbioru testowego}
+Przygotowano dwa zestawy danych po $N = 100\,000$ wiadomości o długości 32 bajtów. Bajty wiadomości
+losowano generatorem \texttt{std::mt19937\_64} ze stałym ziarnem, dzięki czemu wyniki są powtarzalne.
+\begin{itemize}
+  \item \textbf{Zestaw A} - wiadomości losowe $m_1, \dots, m_N$.
+  \item \textbf{Zestaw B} - wiadomości podobne $m'_j$, powstałe z $m_j$ przez odwrócenie
+        jednego bitu na losowo wybranej pozycji. Para $(m_j, m'_j)$ ma więc odległość Hamminga równą 1.
+\end{itemize}
+Długość wiadomości jest równa długości skrótu ($n = 256$ bitów). Dzięki temu można policzyć
+odległość Hamminga między wiadomością a jej skrótem.
+
+\section{Metodyka testów}
+Wszystkie testy przeprowadzono na poziomie istotności $\alpha = 5\%$, z wartością krytyczną
+$Z_{0.975} \approx 1.96$.
+
+
+\section{Analiza wyników}
+\subsection{Test odległości Hamminga}
+\begin{table}[H]
+  \centering
+  \caption{Wyniki testu odległości Hamminga ($N = 100\,000$, wartość oczekiwana 128).}
+  \label{tab:hamming}
+  \small
+  \begin{tabular}{lrrrrrl}
+    \toprule
+    Funkcja       & Wariant          & Średnia & Odch. std. & min/max & $Z_{hd}$ & Wynik    \\
+    \midrule
+    SHA-256       & $d(m, H(m))$     & 128.030 & 7.998      & 94/163  & 1.170    & zdany    \\
+    SHA3-256      & $d(m, H(m))$     & 127.991 & 8.009      & 95/172  & $-0.351$ & zdany    \\
+    Ascon-Hash256 & $d(m, H(m))$     & 127.982 & 8.020      & 90/162  & $-0.721$ & zdany    \\
+    \midrule
+    SHA-256       & $d(H(m), H(m'))$ & 128.007 & 7.987      & 92/160  & 0.268    & zdany    \\
+    SHA3-256      & $d(H(m), H(m'))$ & 127.947 & 8.008      & 94/160  & $-2.093$ & niezdany \\
+    Ascon-Hash256 & $d(H(m), H(m'))$ & 128.013 & 8.019      & 92/165  & 0.528    & zdany    \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{images/hamming_hist.png}
+  \caption{Histogramy odległości Hamminga na tle rozkładu $\mathrm{Binom}(256, \frac12)$.}
+  \label{fig:hamming}
+\end{figure}
+
+W obu wariantach średnia odległość jest bardzo bliska 128, a odchylenie standardowe bliskie 8.
+Histogramy pokrywają się z rozkładem dwumianowym (rys. \ref{fig:hamming}). Skrót nie zależy więc
+liniowo od wiadomości. Zmiana jednego bitu wejścia zmienia średnio połowę bitów wyjścia.
+Najmniejsza zaobserwowana odległość dla wiadomości podobnych to 92 bity.
+SHA3-256 w wariancie $d(H(m), H(m'))$ nieznacznie przekroczył próg ($|Z| = 2.09 > 1.96$).
+
+\subsection{Test predykcji bitów}
+\begin{table}[H]
+  \centering
+  \caption{Wyniki testu predykcji bitów ($P = 100\,000$, 256 pozycji, oczekiwane ok. 12.8 odrzuceń).}
+  \label{tab:prediction}
+  \small
+  \begin{tabular}{lrrrrr}
+    \toprule
+    Funkcja       & \multicolumn{2}{c}{Zestaw A} & \multicolumn{2}{c}{Zestaw B} & Zakres $PO_1(i)$ dla A                                    \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+                  & odrzucone                    & $\max|Z_{pb}|$               & odrzucone              & $\max|Z_{pb}|$ &                 \\
+    \midrule
+    SHA-256       & 14/256                       & 2.89                         & 5/256                  & 3.23           & (0.4954,0.5043) \\
+    SHA3-256      & 13/256                       & 3.02                         & 7/256                  & 2.80           & (0.4963,0.5048) \\
+    Ascon-Hash256 & 11/256                       & 2.80                         & 17/256                 & 3.62           & (0.4956,0.5037) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{images/bit_prediction.png}
+  \caption{Prawdopodobieństwo jedynki $PO_1(i)$ na każdej pozycji skrótu (zestaw A). Szary pas
+    to obszar akceptacji $0.5 \pm 1.96 \cdot \frac{0.5}{\sqrt{P}}$.}
+  \label{fig:prediction}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth]{images/bit_prediction_z.png}
+  \caption{Rozkład statystyki $Z_{pb}$ dla 256 pozycji (zestaw A).}
+  \label{fig:prediction_z}
+\end{figure}
+
+Dla wszystkich funkcji $PO_1(i)$ mieści się w przedziale ($0.494$,$0.505$). Liczba pozycji z
+$|Z_{pb}| > 1.96$ jest zbliżona do oczekiwanych 12.8. Odrzucone pozycje są rozrzucone losowo i nie
+powtarzają się między zestawami A i B. Nie wskazują więc na stały błąd żadnej pozycji. Wartości
+$\max|Z_{pb}|$ są typowe dla maksimum z 256 zmiennych o rozkładzie $N(0,1)$.
+
+\subsection{Test serii}
+\begin{table}[H]
+  \centering
+  \caption{Wyniki testu serii dla 100\,000 skrótów w każdym zestawie.}
+  \label{tab:runs}
+  \small
+  \begin{tabular}{lrrrr}
+    \toprule
+    Funkcja       & \multicolumn{2}{c}{Zestaw A} & \multicolumn{2}{c}{Zestaw B}                   \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+                  & odrzucone                    & \makecell{Średnia                              \\liczba serii} & odrzucone & \makecell{Średnia\\liczba serii} \\
+    \midrule
+    SHA-256       & 5.15\%                       & 128.51                       & 5.10\% & 128.48 \\
+    SHA3-256      & 5.16\%                       & 128.51                       & 5.06\% & 128.48 \\
+    Ascon-Hash256 & 5.09\%                       & 128.48                       & 4.99\% & 128.49 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{images/runs_z_hist.png}
+  \caption{Rozkład statystyki $Z_{st}$ testu serii na tle rozkładu $N(0, 1)$.}
+  \label{fig:runs}
+\end{figure}
+
+Hipotezę o losowości odrzucono dla około 5\% skrótów, czyli zgodnie z poziomem istotności.
+Średnia liczba serii odpowiada wartości oczekiwanej $1 + (n-1)/2 = 128.5$, a
+rozkład $Z_{st}$ pokrywa się z $N(0,1)$ (rys. \ref{fig:runs}). Odsetek nieznacznie przekraczający
+5\% nie wynika z funkcji skrótu. W obrębie pojedynczych skrótów nie występują więc zależności między
+kolejnymi bitami.
+
+\subsection{Wydajność}
+\begin{table}[H]
+  \centering
+  \caption{Wydajność funkcji skrótu.}
+  \label{tab:timing}
+  \small
+  \begin{tabular}{lrr}
+    \toprule
+    Funkcja       & Skrót 32\,B [ns] & 16\,MiB [MiB/s] \\
+    \midrule
+    SHA-256       & 58.5             & 2342            \\
+    SHA3-256      & 256.4            & 698             \\
+    Ascon-Hash256 & 200.9            & 309             \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{images/timing.png}
+  \caption{Czas liczenia skrótu krótkiej wiadomości oraz przepustowość dla dużych danych.}
+  \label{fig:timing}
+\end{figure}
+
+W użytym środowisku testowym SHA-256 jest zdecydowanie najszybszy: ok. 4 razy szybszy od SHA3-256 dla krótkich
+wiadomości i ponad 3 razy dla dużych danych. Wynika to ze sprzętowych instrukcji SHA
+dostępnych w procesorach AMD Zen i wykorzystywanych przez OpenSSL. Ascon-Hash256 dla krótkich
+wiadomości jest szybszy od SHA3-256, ale dla dużych danych ma najmniejszą przepustowość.
+Ascon został jednak zaprojektowany z myślą o urządzeniach o ograniczonych zasobach.
+Tam liczy się mały stan, mały rozmiar kodu i brak wymaganych instrukcji sprzętowych.
+
+\section{Czy zmiana jednego bitu wiadomości powinna zmienić dokładnie jeden bit skrótu?}
+Zmiana dowolnego jednego bitu wejścia powinna zmienić każdy bit
+wyjścia z prawdopodobieństwem $\frac12$, niezależnie od pozostałych bitów. Liczba zmienionych bitów skrótu ma
+wtedy rozkład $\mathrm{Binom}(256, \frac12)$, czyli średnio zmienia się 128 bitów. Skróty wiadomości
+podobnych wyglądają więc jak skróty dwóch zupełnie niezależnych wiadomości.
+
+Gdyby zmiana jednego bitu wiadomości zmieniała dokładnie jeden bit skrótu, funkcja byłaby bliska
+liniowej i przewidywalnej. Znając $H(m)$ można by bez liczenia wskazać skróty wiadomości podobnych.
+Taka funkcja nie miałaby żadnej wartości kryptograficznej.
+
+Dla wszystkich trzech funkcji średnia odległość $d(H(m), H(m'))$ wynosi
+$\approx 128$. Najmniejsza zaobserwowana liczba par wiadomości różniących się jednym bitem to 92 bity.
+
+\section{Wnioski}
+\begin{itemize}
+  \item Wszystkie trzy funkcje zachowują się w testach statystycznych jak idealna funkcja losowa.
+        Nieliczne odrzucenia pojawiają się z częstością odpowiadającą poziomowi istotności 5\%
+        i rozkładają się losowo między funkcje, pozycje bitów i ziarna generatora.
+  \item Test odległości Hamminga potwierdził, że zmiana jednego bitu wejścia zmienia
+        średnio 128 z 256 bitów skrótu. Skrót nie jest też podobny do samej wiadomości.
+  \item Test predykcji bitów nie wykazał żadnej pozycji, dla której wartość dałoby się przewidzieć wartość.
+        Wszystkie $PO_1(i)$ mieszczą się w $50\% \pm 0.6$ punktu procentowego.
+  \item Test serii nie wykazał zależności między kolejnymi bitami w obrębie pojedynczego skrótu. Odsetek
+        odrzuceń jest taki sam jak dla generatora losowego systemu.
+  \item Pod względem wydajności na procesorze x86-64 najlepszy jest SHA-256 dzięki wsparciu sprzętowemu.
+        SHA3-256 ma dużą przepustowość dla długich danych, a Ascon-Hash256 jest najwolniejszy dla dużych
+        danych, choć dla krótkich wiadomości jest szybszy od SHA3-256.
+\end{itemize}
+
+\section{Podsumowanie}
+W ramach laboratorium zaimplementowano w C++ trzy testy statystyczne: odległości Hamminga, predykcji
+bitów i serii. Zastosowano je do SHA-256, SHA3-256 i Ascon-Hash256. Wykorzystano dwa zestawy po
+$100\,000$ wiadomości: losowe oraz różniące się od nich jednym bitem. Wszystkie funkcje przeszły testy
+w sposób zgodny z zachowaniem idealnej funkcji losowej. Zmiana jednego bitu wiadomości zmienia około połowę
+bitów skrótu. Różnice między funkcjami dotyczą głównie wydajności i docelowych zastosowań. SHA-256 jest
+najszybszy na współczesnych procesorach ogólnego przeznaczenia. Ascon-Hash256 jest dobrym wyborem dla
+urządzeń o ograniczonych zasobach, gdzie ważna jest prosta implementacja.
 
 \end{document}

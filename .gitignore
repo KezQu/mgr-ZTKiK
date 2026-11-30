@@ -7,11 +7,12 @@
 *.synctex.gz
 *.toc
 
-lab2/.venv/
+.venv/
+__pycache__/
+
 lab2/bench
 lab2/bench.log
-__pycache__/
-lab3/.venv/
-lab3/build/
+
+build/
 lab3/hashtests
 lab3/hashtests.log
